@@ -84,9 +84,19 @@ class DatabaseRestoreConfig(BaseModel):
 async def _apply_restore_config(conn: Connection, restore_config: DatabaseRestoreConfig):
     event_nodes = await conn.fetch("select id from node where event_id is not null")
     await conn.execute(
-        "update tse_signature set tse_id = null, signature_status = 'new', "
-        "transaction_process_type = null, transaction_process_data = null, tse_transaction = null, "
-        "tse_signaturenr = null, tse_start = null, tse_end = null, tse_signature = null, result_message = null"
+        """
+        update tse_signature set
+            tse_id = null,
+            signature_status = 'new',
+            transaction_process_type = null,
+            transaction_process_data = null,
+            tse_transaction = null,
+            tse_signaturenr = null,
+            tse_start = null,
+            tse_end = null,
+            tse_signature = null,
+            result_message = null
+        """
     )
     await conn.execute("truncate till_tse_history")
     await conn.execute("update till set tse_id = null")

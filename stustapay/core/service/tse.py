@@ -19,8 +19,11 @@ async def list_tses(conn: Connection, node: Node) -> list[Tse]:
 
 async def create_tse(conn: Connection, node: Node, new_tse: NewTse) -> Tse:
     tse_id = await conn.fetchval(
-        "insert into tse (node_id, name, serial, ws_url, ws_timeout, password, status, first_operation) "
-        "values ($1, $2, $3, $4, $5, $6, 'new', $7) returning id",
+        """
+        insert into tse (node_id, name, serial, ws_url, ws_timeout, password, status, first_operation)
+        values ($1, $2, $3, $4, $5, $6, 'new', $7)
+        returning id
+        """,
         node.id,
         new_tse.name,
         new_tse.serial,
@@ -58,8 +61,11 @@ class TseService(Service[Config]):
         self, *, conn: Connection, node: Node, current_user: CurrentUser, tse_id: int, updated_tse: UpdateTse
     ) -> Tse:
         tse_id = await conn.fetchval(
-            "update tse set name = $1, ws_timeout = $2, ws_url = $3, password = $4, first_operation = $7 "
-            "where id = $5 and node_id = any($6) returning id",
+            """
+            update tse set name = $1, ws_timeout = $2, ws_url = $3, password = $4, first_operation = $7
+            where id = $5 and node_id = any($6)
+            returning id
+            """,
             updated_tse.name,
             updated_tse.ws_timeout,
             updated_tse.ws_url,
@@ -73,7 +79,7 @@ class TseService(Service[Config]):
         tse = await conn.fetch_one(Tse, "select * from tse where id = $1", tse_id)
         await create_audit_log(
             conn=conn,
-            log_type=AuditType.tse_created,
+            log_type=AuditType.tse_updated,
             content=tse,
             user_id=current_user.id,
             node_id=node.id,
