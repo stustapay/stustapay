@@ -53,6 +53,7 @@ TseSuccess = TypedDict(
         "Value": NotRequired[str],
         "Length": NotRequired[int],
         "ClientIDs": NotRequired[list],
+        "ExportID": NotRequired[int],
     },
 )
 TseError = TypedDict(

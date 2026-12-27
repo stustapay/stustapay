@@ -1,4 +1,6 @@
 # pylint: disable=protected-access,redefined-outer-name,unexpected-keyword-arg,missing-kwoa
+from collections.abc import AsyncGenerator
+
 from sftkit.database import Connection
 
 from stustapay.core.schema.terminal import NewTerminal
@@ -45,6 +47,9 @@ class FakeTSEHandler(TSEHandler):
 
     async def get_client_ids(self) -> list[str]:
         return sorted(self.client_ids)
+
+    def export(self, offset: int) -> AsyncGenerator[bytes, None]:
+        raise NotImplementedError()
 
     def get_master_data(self) -> TSEMasterData:
         return MASTER_DATA

@@ -4,11 +4,13 @@ this code will simulate the dn TSE webservice (more or less)
 
 # should we rename Transaction to Order here as well? -- NO, Transaction is a TSE transaction =/= Order!
 
+import asyncio
 import base64
 import binascii
 import json
 import logging
 import re
+import tarfile
 import time
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256, sha384
@@ -26,7 +28,7 @@ from asn1crypto.core import (
     PrintableString,
     Sequence,
 )
-from fastapi import FastAPI, WebSocket
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 
 from stustapay.tse.diebold_nixdorf_usb.protocol import TseResponse, TseSuccess, dnerror
 
@@ -64,6 +66,9 @@ class TransactionData(Sequence):
 
 MAGIC_PRODUCTION_CLIENT = "DN TSEProduction ef82abcedf"
 
+EXPORT_CHUNK_SIZE = 20 * 1024
+TAR_FOOTER = bytes(2 * tarfile.BLOCKSIZE)
+
 
 class VirtualTSE:
     def __init__(
@@ -78,6 +83,9 @@ class VirtualTSE:
         self.puk_block_counter = 0
         self.transnr = 0
         self.signctr = 0
+        # content of the TAR export without its footer, only ever appended to
+        self.log_messages = bytearray()
+        self.export_id = 0
         # map from "client id" -> set of transactions
         self.current_transactions = dict[str, set[int]]()
         self.current_transactions[MAGIC_PRODUCTION_CLIENT] = set()
@@ -121,9 +129,7 @@ class VirtualTSE:
             "PerformSelfTest",
             "SetDefaultClientID",
             "GetServiceInfo",
-            "Export",
             "ExportRemove",
-            "ExportAbort",
             "UpdateTime",
             "ChangePuk",
             "GetLimits",
@@ -169,12 +175,55 @@ class VirtualTSE:
             response.update(self.getdeviceinfo(msg))
         elif msg["Command"] == "GetDeviceData":
             response.update(self.getdevicedata(msg))
+        elif msg["Command"] == "Export":
+            response.update(self.export(msg))
+        elif msg["Command"] == "ExportAbort":
+            response["Status"] = "ok"
         elif msg["Command"] in self.ignored_commands:
             response["Status"] = "ok"
         else:
             response.update(dnerror(2))  # command unsuported
 
         return response
+
+    def add_log_message(self, log_type: str, client_id: str, data: bytes):
+        entry = tarfile.TarInfo(
+            f"Unixt_{int(time.time())}_Sig-{self.signctr}_Log-Tra_{log_type}_Client-{client_id}.log"
+        )
+        entry.size = len(data)
+        padding = bytes(-len(data) % tarfile.BLOCKSIZE)
+        self.log_messages += entry.tobuf(format=tarfile.USTAR_FORMAT) + data + padding
+
+    def tar_export(self) -> bytes:
+        return bytes(self.log_messages) + TAR_FOOTER
+
+    def export_events(self, export_id: int, offset: int) -> list[dict]:
+        data = self.tar_export()[offset:]
+        events: list[dict] = [{"Event": "ExportStart", "ExportID": export_id, "Progress": 0}]
+        for start in range(0, len(data), EXPORT_CHUNK_SIZE):
+            chunk = data[start : start + EXPORT_CHUNK_SIZE]
+            events.append(
+                {
+                    "Event": "ExportProgress",
+                    "ExportID": export_id,
+                    "Progress": start + len(chunk),
+                    "Data64": base64.b64encode(chunk).decode("ascii"),
+                }
+            )
+        end: dict = {"Event": "ExportEnd", "ExportID": export_id, "Progress": len(data), "Status": "ok"}
+        if offset:
+            end["Offset"] = offset
+            end["Length"] = offset + len(data)
+        events.append(end)
+        return events
+
+    def export(self, msg) -> TseResponse:
+        if msg.get("Type") != "All":
+            return dnerror(4)
+        if msg.get("Offset", 0) > len(self.log_messages):
+            return dnerror(4)
+        self.export_id += 1
+        return {"Status": "ok", "ExportID": self.export_id}
 
     # transactions
     def starttrans(self, msg) -> TseResponse:
@@ -226,6 +275,7 @@ class VirtualTSE:
             "Signature": self.generate_signature(msg, str(self.transnr), log_time),
             "LogTime": log_time.isoformat(timespec="seconds"),
         }
+        self.add_log_message(f"No-{self.transnr}_Start", msg["ClientID"], response["Signature"].encode())
 
         return response
 
@@ -312,6 +362,7 @@ class VirtualTSE:
             "Signature": self.generate_signature(msg, msg["TransactionNumber"], log_time),
             "LogTime": log_time.isoformat(timespec="seconds"),
         }
+        self.add_log_message(f"No-{msg['TransactionNumber']}_Finish", msg["ClientID"], response["Signature"].encode())
 
         return response
 
@@ -598,37 +649,63 @@ class WebsocketInterface:
     ):
         self.host: str = host
         self.port: int = port
+        self.export_chunk_delay: float = 0 if fast else 0.05
 
         self.tse = VirtualTSE(delay, fast, real, private_key_hex, gen_key, broken)
+
+    async def _send(self, websocket: WebSocket, message: str):
+        print(f"<< : {message.strip()[:500]}")
+        await websocket.send_text(message)
+
+    async def _send_export(self, websocket: WebSocket, export_id: int, offset: int):
+        for event in self.tse.export_events(export_id, offset):
+            await self._send(websocket, f"\x02{json.dumps(event)}\x03\n")
+            # keep serving other commands while the export is running
+            await asyncio.sleep(self.export_chunk_delay)
 
     async def websocket_handler(self, websocket: WebSocket):
         print("Websocket connection starting")
         await websocket.accept()
         print("Websocket connection ready")
+        export_tasks: set[asyncio.Task] = set()
 
-        while True:
-            data = await websocket.receive_text()
-            print(f" >>: {str(data).strip()}")
-            # check for STX ETX
-            if data[:1] == "\x02" and data[-2:] == "\x03\n":
-                resp = self.tse.parse_input(data)
+        try:
+            while True:
+                data = await websocket.receive_text()
+                print(f" >>: {str(data).strip()}")
+                # check for STX ETX
+                if data[:1] == "\x02" and data[-2:] == "\x03\n":
+                    resp = self.tse.parse_input(data)
+                    await self._send(websocket, resp)
 
-                print(f"<< : {str(resp).strip()}")
-                await websocket.send_text(resp)
-            else:
-                print("ERROR: missing STX and/or ETX framing")
+                    request = json.loads(data[1:-2])
+                    command = request.get("Command")
+                    if command == "Export" and (export_id := json.loads(resp[1:-2]).get("ExportID")) is not None:
+                        task = asyncio.create_task(self._send_export(websocket, export_id, request.get("Offset", 0)))
+                        export_tasks.add(task)
+                        task.add_done_callback(export_tasks.discard)
+                    elif command == "ExportAbort":
+                        for task in export_tasks:
+                            task.cancel()
+                else:
+                    print("ERROR: missing STX and/or ETX framing")
+        except WebSocketDisconnect:
+            print("Websocket connection closed")
+        finally:
+            for task in export_tasks:
+                task.cancel()
 
-        print("Websocket connection closed")
-
-    async def run(self):
+    def create_app(self) -> FastAPI:
         app = FastAPI(
             title="TSE Simulator",
             license_info={"name": "AGPL-3.0"},
         )
         app.add_api_websocket_route("/", self.websocket_handler)
+        return app
 
+    async def run(self):
         uvicorn_config = uvicorn.Config(
-            app,
+            self.create_app(),
             host=self.host,
             port=self.port,
             log_level=logging.root.level,

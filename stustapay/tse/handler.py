@@ -5,6 +5,7 @@ Defines the interface for the handlers for the various TSEs
 import abc
 import dataclasses
 import typing
+from collections.abc import AsyncGenerator
 
 
 @dataclasses.dataclass
@@ -102,6 +103,16 @@ class TSEHandler(abc.ABC):
     async def get_client_ids(self) -> list[str]:
         """
         Returns all registered client ids.
+        """
+        raise NotImplementedError()
+
+    @abc.abstractmethod
+    def export(self, offset: int) -> AsyncGenerator[bytes, None]:
+        """
+        Exports all data stored on the TSE as a TAR archive, yielding it chunk by chunk.
+
+        offset is the position within the complete archive to start at, 0 exports everything.
+        Raises if the export could not be completed, the yielded data is incomplete then.
         """
         raise NotImplementedError()
 
