@@ -17,7 +17,8 @@ function downloadBlob(blobUrl: string, filename: string) {
   link.setAttribute("download", filename);
   link.click();
   link.remove();
-  window.URL.revokeObjectURL(blobUrl);
+  // revoking synchronously can cancel the download in some browsers, so give it a moment to start
+  setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
 }
 
 export const DsfinvkExport: React.FC = () => {
