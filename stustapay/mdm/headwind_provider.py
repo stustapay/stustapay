@@ -161,7 +161,7 @@ class HeadwindApi:
                     url,
                     json={"login": self.username, "password": password_hash},
                     headers={"Content-Type": "application/json"},
-                    timeout=10,
+                    timeout=aiohttp.ClientTimeout(total=10),
                 ) as response:
                     if response.status != 200:
                         text = await response.text()
@@ -182,7 +182,7 @@ class HeadwindApi:
         url = self._build_url(endpoint)
         async with aiohttp.ClientSession(trust_env=True, headers=self._get_headers()) as session:
             try:
-                async with session.get(url, params=query, timeout=10) as response:
+                async with session.get(url, params=query, timeout=aiohttp.ClientTimeout(total=10)) as response:
                     if response.status == 404:
                         return None
                     if not response.ok:
@@ -201,7 +201,7 @@ class HeadwindApi:
         url = self._build_url(endpoint)
         async with aiohttp.ClientSession(trust_env=True, headers=self._get_headers()) as session:
             try:
-                async with session.post(url, json=payload, timeout=timeout) as response:
+                async with session.post(url, json=payload, timeout=aiohttp.ClientTimeout(total=timeout)) as response:
                     if not response.ok:
                         text = await response.text()
                         raise HeadwindError(f"Headwind API request failed: HTTP {response.status}: {text}")

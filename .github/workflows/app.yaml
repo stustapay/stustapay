@@ -9,20 +9,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           lfs: true
       - name: pull lfs objects
         run: git lfs pull
       - name: get java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: "17"
           distribution: "temurin"
           cache: gradle
       - name: build with gradle
-        uses: gradle/gradle-build-action@v3
+        uses: gradle/gradle-build-action@ac2d340dc04d9e1113182899e983b5400c17cda1 # v3.5.0
         with:
           arguments: assembleDebug
           build-root-directory: app/
@@ -31,7 +31,7 @@ jobs:
           SUMUP_TTP_USER: ${{ secrets.SUMUP_TTP_USER }}
           SUMUP_TTP_PASS: ${{ secrets.SUMUP_TTP_PASS }}
       - name: Upload APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-debug-build
           path: |
@@ -41,20 +41,20 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           lfs: true
       - name: pull lfs objects
         run: git lfs pull
       - name: get java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: "17"
           distribution: "temurin"
           cache: gradle
       - name: test with gradle
-        uses: gradle/gradle-build-action@v3
+        uses: gradle/gradle-build-action@ac2d340dc04d9e1113182899e983b5400c17cda1 # v3.5.0
         with:
           arguments: test
           build-root-directory: app/
@@ -63,7 +63,7 @@ jobs:
           SUMUP_TTP_USER: ${{ secrets.SUMUP_TTP_USER }}
           SUMUP_TTP_PASS: ${{ secrets.SUMUP_TTP_PASS }}
       - name: lint with gradle
-        uses: gradle/gradle-build-action@v3
+        uses: gradle/gradle-build-action@ac2d340dc04d9e1113182899e983b5400c17cda1 # v3.5.0
         with:
           arguments: lint
           build-root-directory: app/
@@ -72,7 +72,7 @@ jobs:
           SUMUP_TTP_USER: ${{ secrets.SUMUP_TTP_USER }}
           SUMUP_TTP_PASS: ${{ secrets.SUMUP_TTP_PASS }}
       - name: Upload lint report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-lint-report
           path: ./app/app/build/reports/lint-results-debug.html

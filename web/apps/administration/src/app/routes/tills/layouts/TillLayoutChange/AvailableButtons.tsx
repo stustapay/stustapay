@@ -29,7 +29,7 @@ export const AvailableButtons: React.FC<AvailableButtonsProps> = ({
             !assignedButtonIds.includes(selectable.id) &&
             (!search || selectable.name.toLowerCase().includes(search.toLowerCase()))
         )
-        .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())),
+        .toSorted((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())),
     [selectables, assignedButtonIds, search]
   );
 

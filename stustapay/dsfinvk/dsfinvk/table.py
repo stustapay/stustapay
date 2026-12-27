@@ -11,6 +11,7 @@ from .fields import Field
 
 class BaseTableMeta(type):
     @classmethod
+    @no_type_check
     def __prepare__(self, name, bases):
         del name  # make pylint happy
         del bases

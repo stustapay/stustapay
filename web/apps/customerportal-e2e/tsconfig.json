@@ -3,9 +3,8 @@
   "compilerOptions": {
     "allowJs": true,
     "outDir": "../../dist/out-tsc",
-    "module": "commonjs",
     "sourceMap": false,
     "types": ["node"]
   },
-  "include": ["**/*.ts", "**/*.js", "playwright.config.ts"]
+  "include": ["**/*.ts", "**/*.js", "playwright.config.mts"]
 }

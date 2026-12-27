@@ -8,7 +8,7 @@ import translationsEn from "./locales/en/translations";
 
 export const defaultNS = "translations";
 
-const resources = {
+export const resources = {
   en: { translations: translationsEn, common: common_en },
   de: { translations: translationsDe, common: common_de },
 } as const;

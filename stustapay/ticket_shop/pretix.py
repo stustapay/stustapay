@@ -104,7 +104,9 @@ class PretixApi:
     async def _request(self, method: str, url: str, query: dict | None = None, json_data: dict | None = None) -> dict:
         async with aiohttp.ClientSession(trust_env=True, headers=self._get_pretix_auth_headers()) as session:
             try:
-                async with session.request(method, url, params=query, json=json_data, timeout=self.timeout) as response:
+                async with session.request(
+                    method, url, params=query, json=json_data, timeout=aiohttp.ClientTimeout(total=self.timeout)
+                ) as response:
                     if not response.ok:
                         resp = await response.json()
                         err = _PretixErrorFormat.model_validate(resp)

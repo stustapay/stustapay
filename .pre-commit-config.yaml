@@ -1,18 +1,18 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: v6.0.0
     hooks:
       - id: check-yaml
       - id: end-of-file-fixer
       - id: trailing-whitespace
   - repo: https://github.com/oxc-project/mirrors-oxlint
-    rev: v1.69.0
+    rev: v1.99.0
     hooks:
       - id: oxlint
         verbose: true
   - repo: https://github.com/astral-sh/ruff-pre-commit
     # Ruff version.
-    rev: v0.14.10
+    rev: v0.17.8
     hooks:
       # Run the linter.
       - id: ruff

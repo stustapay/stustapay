@@ -207,18 +207,17 @@ async def _create_tags_and_users(
                     )
                 role_ids.append(role_map[role_name])
 
-            if role_ids:
-                tag_user = await user_service.create_user_no_auth(
-                    conn=conn,
-                    node_id=event_node.id,
-                    new_user=NewUser(
-                        login=entry.login or f"tag-{hwtag_id}",
-                        display_name="",
-                        user_tag_pin=entry.pin,
-                        user_tag_uid=entry.uid,
-                    ),
-                    password="user",
-                )
+            tag_user = await user_service.create_user_no_auth(
+                conn=conn,
+                node_id=event_node.id,
+                new_user=NewUser(
+                    login=entry.login or f"tag-{hwtag_id}",
+                    display_name="",
+                    user_tag_pin=entry.pin,
+                    user_tag_uid=entry.uid,
+                ),
+                password="user",
+            )
             for role_id in role_ids:
                 await associate_user_to_role(
                     conn=conn,

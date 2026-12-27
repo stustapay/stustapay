@@ -15,23 +15,26 @@ classifiers = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "sftkit==0.4.2",
+    "sftkit==0.5.0",
+    # sftkit 0.5.0 renames operation ids by iterating app.routes, which does not work with the lazy
+    # include_router introduced in fastapi 0.137 (changes all generated client function names)
+    "fastapi<0.137.0",
     "bcrypt==4.0.1",
     "passlib[bcrypt]==1.7.4",
-    "PyYAML==6.0.3",
+    "PyYAML==6.0.5",
     "python-jose[cryptography]==3.5.0",
-    "aiohttp==3.13.3",
-    "schwifty==2026.1.0",
+    "aiohttp==3.14.5",
+    "schwifty==2026.11.4",
     "sepaxml==2.7.0",
     "asn1crypto==1.5.1",
-    "ecdsa==0.19.1",
+    "ecdsa==0.19.2",
     "dateutils==0.6.12",
-    "aiosmtplib==5.1.0",
-    "weasyprint==68.1",
-    "mako==1.3.10",
-    "pandas==2.2.3",
+    "aiosmtplib==5.1.5",
+    "weasyprint==70.0",
+    "mako==1.4.3",
+    "pandas==3.1.2",
     "numpy<2.4.0",
-    "websockets~=15.0.1",
+    "websockets~=17.4",
 ]
 
 [project.scripts]
@@ -49,7 +52,7 @@ dev = [
     "bump-my-version",
     { include-group = "test" },
 ]
-test = ["pytest==8.4.0", "pytest-asyncio==1.0.0", "pytest-cov==6.1.1"]
+test = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "pytest-cov==7.1.0"]
 
 [project.urls]
 Website = "https://stustapay.de"

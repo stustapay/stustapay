@@ -1,0 +1,93 @@
+version: 2
+
+updates:
+  # Python dependencies (pyproject.toml / uv.lock)
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore"
+    groups:
+      python-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # fastapi is capped below 0.137 because of an sftkit incompatibility.
+      # Pre-1.0 minor bumps may not be classified as semver-major, so the
+      # version range is listed explicitly as well.
+      - dependency-name: "fastapi"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "fastapi"
+        versions: [">= 0.137"]
+      # numpy is capped below 2.4 on purpose. 2.4 is a minor bump, so the
+      # semver-major rule alone would not block it; the version range does.
+      - dependency-name: "numpy"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "numpy"
+        versions: [">= 2.4"]
+
+  # Web frontend dependencies (web/package.json / web/package-lock.json)
+  - package-ecosystem: "npm"
+    directory: "/web"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore(web)"
+    groups:
+      web-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # The nx and docusaurus toolchain is still on Babel 7.
+      - dependency-name: "@babel/core"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@babel/preset-react"
+        update-types: ["version-update:semver-major"]
+      # @tanstack/react-db and @tanstack/query-db-collection must be upgraded
+      # together with the exact-pinned @tanstack/db, so they are held back
+      # until that is done as one change.
+      - dependency-name: "@tanstack/react-db"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@tanstack/query-db-collection"
+        update-types: ["version-update:semver-major"]
+
+  # GitHub Actions used in .github/workflows/
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      actions-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # Android app (app/build.gradle)
+  - package-ecosystem: "gradle"
+    directory: "/app"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Berlin"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(app)"
+    groups:
+      app-minor-and-patch:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
