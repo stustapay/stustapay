@@ -182,7 +182,7 @@ class MailService(Service[Config]):
 
         message = MIMEMultipart()
         message["Subject"] = mail.subject
-        message["From"] = mail.from_addr if mail.from_addr else res_config.email_default_sender
+        message["From"] = str(mail.from_addr if mail.from_addr else res_config.email_default_sender)
         message["To"] = mail.to_addr
         message["Date"] = formatdate(localtime=True)
 

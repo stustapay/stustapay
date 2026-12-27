@@ -116,7 +116,7 @@ async def fetch_refresh_token_from_auth_code(client_id: str, client_secret: str,
 
     async with aiohttp.ClientSession(trust_env=True) as session:
         try:
-            async with session.post(url, data=payload, timeout=10) as response:
+            async with session.post(url, data=payload, timeout=aiohttp.ClientTimeout(total=10)) as response:
                 if not response.ok:
                     try:
                         resp = await response.json()
@@ -157,7 +157,7 @@ async def fetch_new_oauth_token(client_id: str, client_secret: str, refresh_toke
 
     async with aiohttp.ClientSession(trust_env=True) as session:
         try:
-            async with session.post(url, data=payload, timeout=1) as response:
+            async with session.post(url, data=payload, timeout=aiohttp.ClientTimeout(total=1)) as response:
                 if not response.ok:
                     try:
                         resp = await response.json()
@@ -201,7 +201,7 @@ class SumUpApi:
     async def _get(self, url: str, query: dict | None = None) -> dict | None:
         async with aiohttp.ClientSession(trust_env=True, headers=self._get_sumup_auth_headers()) as session:
             try:
-                async with session.get(url, params=query, timeout=10) as response:
+                async with session.get(url, params=query, timeout=aiohttp.ClientTimeout(total=10)) as response:
                     if not response.ok:
                         resp = await response.json()
                         err = _SumUpErrorFormat.model_validate(resp)
@@ -225,7 +225,9 @@ class SumUpApi:
             headers=self._get_sumup_auth_headers(),
         ) as session:
             try:
-                async with session.post(url, data=data.model_dump_json(), params=query, timeout=10) as response:
+                async with session.post(
+                    url, data=data.model_dump_json(), params=query, timeout=aiohttp.ClientTimeout(total=10)
+                ) as response:
                     if not response.ok:
                         try:
                             resp = await response.json()

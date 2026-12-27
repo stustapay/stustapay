@@ -625,7 +625,7 @@ class WebsocketInterface:
             title="TSE Simulator",
             license_info={"name": "AGPL-3.0"},
         )
-        app.add_websocket_route("/", self.websocket_handler)
+        app.add_api_websocket_route("/", self.websocket_handler)
 
         uvicorn_config = uvicorn.Config(
             app,
