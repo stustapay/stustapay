@@ -52,6 +52,7 @@ dev = [
     "bump-my-version",
     { include-group = "test" },
 ]
+debian = ["debmagic==0.0.1a9"]
 test = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "pytest-cov==7.1.0"]
 
 [project.urls]
@@ -68,11 +69,13 @@ exclude = ["stustapay.tests*", "tests*"]
 "stustapay.reports" = ["assets/*"]
 "stustapay.dsfinvk" = ["assets/*", "dsfinvk/LICENSE", "dsfinvk/README.rst"]
 
+[tool.uv.dependency-groups]
+# only used to run debmagic for building the debian packages, which requires a newer python than the package itself
+debian = { requires-python = ">=3.12" }
+
 [tool.sftkit]
 db_code_dir = "stustapay/core/schema/db_code"
 db_migrations_dir = "stustapay/core/schema/db"
-
-target_debian_distros = ["debian:bookworm", "debian:trixie"]
 
 [tool.pylint]
 extension-pkg-whitelist = ["pydantic"]

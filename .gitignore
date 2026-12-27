@@ -17,6 +17,7 @@ pyvenv.cfg
 # building
 MANIFEST
 dist/
+build-area/
 app/chip_debug/release/
 
 # testing

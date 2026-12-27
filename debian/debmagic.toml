@@ -1,0 +1,5 @@
+# the prebuilt (git-ignored) frontend in web/dist has to be part of the staged sources
+source_sync_mode = "everything"
+
+[driver]
+default = "docker"

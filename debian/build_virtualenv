@@ -64,11 +64,7 @@ interest dh-virtualenv-interpreter-update
 EOF
 
 export DESTDIR="debian/stustapay"
-export NODE_OPTIONS="--max_old_space_size=4096"
-cd web
-npm install
-npx nx run-many --target=build --projects=administration,customerportal
-cd ..
+# the frontends are built outside of the package build (see docs/development/packaging.md)
 mkdir -p $DESTDIR/usr/share/stustapay/web
-mv web/dist/apps/administration $DESTDIR/usr/share/stustapay/web/
-mv web/dist/apps/customerportal $DESTDIR/usr/share/stustapay/web/
+cp -a web/dist/apps/administration $DESTDIR/usr/share/stustapay/web/
+cp -a web/dist/apps/customerportal $DESTDIR/usr/share/stustapay/web/

@@ -7,7 +7,6 @@
 PACKAGE_NAME:=`dh_listpackages`
 
 #export DH_VERBOSE = 1
-export NODE_OPTIONS=--openssl-legacy-provider
 
 %:
 	dh $@ --with python-virtualenv

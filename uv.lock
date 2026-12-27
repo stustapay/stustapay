@@ -954,6 +954,14 @@ wheels = [
 ]
 
 [[package]]
+name = "debmagic"
+version = "0.0.1a9"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a5/eb/c52ba0d7841a1c88bc67fe01f2cb64c0c54520d80c4b75e6628227c59942/debmagic-0.0.1a9-py3-none-manylinux_2_39_x86_64.whl", hash = "sha256:19e32bcd74ac837cac80686d61afb5a00b0359a588273b8d6ef103fe929f8839", size = 7036363, upload-time = "2026-11-14T11:44:55.486Z" },
+]
+
+[[package]]
 name = "dill"
 version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2928,6 +2936,9 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+debian = [
+    { name = "debmagic", marker = "python_full_version >= '3.12'" },
+]
 dev = [
     { name = "bump-my-version" },
     { name = "mypy" },
@@ -2970,6 +2981,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+debian = [{ name = "debmagic", marker = "python_full_version >= '3.12'", specifier = "==0.0.1a9" }]
 dev = [
     { name = "bump-my-version" },
     { name = "mypy" },
