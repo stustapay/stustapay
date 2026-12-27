@@ -13,6 +13,7 @@ import { selectUserTagAll, useFindUserTagsMutation, useUserTagsCsvExportMutation
 import { DetailLayout } from "@/components";
 import { UserTagVariantSelect } from "@/components/features";
 import { LayoutAction } from "@/components/layouts/types";
+import { downloadBlob } from "@/core/download";
 import { useCurrentNode } from "@/hooks";
 
 import { UserTagTable } from "./components/UserTagTable";
@@ -90,13 +91,10 @@ export const FindUserTags: React.FC = () => {
         nodeId: currentNode.id,
         userTagsCsvExportPayload: { exclude_activated: excludeActivated, variant_ids: variantIds },
       }).unwrap();
-      const url = window.URL.createObjectURL(new Blob([data], { type: "text/csv" }));
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", excludeActivated ? "user_tags_unactivated.csv" : "user_tags.csv");
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
+      downloadBlob(
+        new Blob([data], { type: "text/csv" }),
+        excludeActivated ? "user_tags_unactivated.csv" : "user_tags.csv"
+      );
     } catch {
       toast.error(t("userTag.exportError"));
     }

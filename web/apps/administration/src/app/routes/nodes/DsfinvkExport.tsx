@@ -9,17 +9,8 @@ import { toast } from "react-toastify";
 
 import { useExportAo146AMutation, useExportDsfinvkMutation } from "@/api";
 import { ListLayout } from "@/components/layouts";
+import { downloadBlobUrl } from "@/core/download";
 import { useCurrentNode } from "@/hooks";
-
-function downloadBlob(blobUrl: string, filename: string) {
-  const link = document.createElement("a");
-  link.setAttribute("href", blobUrl);
-  link.setAttribute("download", filename);
-  link.click();
-  link.remove();
-  // revoking synchronously can cancel the download in some browsers, so give it a moment to start
-  setTimeout(() => window.URL.revokeObjectURL(blobUrl), 1000);
-}
 
 export const DsfinvkExport: React.FC = () => {
   const { t } = useTranslation();
@@ -31,7 +22,7 @@ export const DsfinvkExport: React.FC = () => {
   const handleDsfinvkExport = async () => {
     try {
       const blobUrl = await exportDsfinvk({ nodeId: currentNode.id }).unwrap();
-      downloadBlob(blobUrl, "dsfinV_k.zip");
+      downloadBlobUrl(blobUrl, "dsfinV_k.zip");
     } catch {
       toast.error(t("dsfinvkExport.exportDsfinvkError"));
     }
@@ -45,7 +36,7 @@ export const DsfinvkExport: React.FC = () => {
           shutdown_date: shutdownDate,
         },
       }).unwrap();
-      downloadBlob(blobUrl, "ao146a.xml");
+      downloadBlobUrl(blobUrl, "ao146a.xml");
     } catch {
       toast.error(t("dsfinvkExport.exportAo146aError"));
     }

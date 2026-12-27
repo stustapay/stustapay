@@ -10,6 +10,7 @@ import { toast } from "react-toastify";
 import { z } from "zod";
 
 import { usePayoutRunSepaXmlMutation } from "@/api";
+import { downloadBlob } from "@/core/download";
 import { refetchNodeCollection } from "@/db/collections";
 import { useCurrentNode } from "@/hooks";
 
@@ -45,12 +46,7 @@ export const DownloadSepaXMLModal: React.FC<DownloadSepaXMLModalProps> = ({ payo
         nodeId: currentNode.id,
         createSepaXmlPayload: { execution_date: isoDate },
       }).unwrap();
-      const url = window.URL.createObjectURL(new Blob([data], { type: "text/xml" }));
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `sepa__run_${payoutRunId}__${values.execution_date}.xml`);
-      link.click();
-      link.remove();
+      downloadBlob(new Blob([data], { type: "text/xml" }), `sepa__run_${payoutRunId}__${values.execution_date}.xml`);
       refetchNodeCollection(currentNode.id, "payout-runs");
       onClose();
     } catch {
