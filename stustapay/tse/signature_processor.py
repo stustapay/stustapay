@@ -77,12 +77,11 @@ class SignatureProcessor:
             LOGGER.info(f"Configured TSEs: {self.tses}")
 
             db_hook = DatabaseHook(self.db_pool, "tse_signature", self.handle_hook, initial_run=True)
-            await db_hook.run()
-            await asyncio.gather(
-                db_hook.run(),
-                run_healthcheck(db, service_name="tses"),
-                return_exceptions=True,
-            )
+            # run the hook and the healthcheck concurrently; both loop until cancelled.
+            # a TaskGroup propagates unexpected failures and cancels the sibling task.
+            async with asyncio.TaskGroup() as tg:
+                tg.create_task(db_hook.run())
+                tg.create_task(run_healthcheck(db, service_name="tses"))
 
     async def _handle_feral_tses(self, conn: Connection):
         feral_till_id_rows = await conn.fetch(
