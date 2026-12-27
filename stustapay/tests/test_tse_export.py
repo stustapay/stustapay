@@ -15,7 +15,7 @@ from stustapay.core.schema.till import Till
 from stustapay.core.schema.tree import Node
 from stustapay.core.schema.tse import NewTse, Tse, TseExportStatus, TseType
 from stustapay.core.service.auth import AuthService
-from stustapay.core.service.common.error import InvalidArgument, NotFound
+from stustapay.core.service.common.error import InvalidArgument, NodeIsReadOnly, NotFound
 from stustapay.core.service.tse import TseService, create_tse
 from stustapay.tse.diebold_nixdorf_usb.config import DieboldNixdorfUSBTSEConfig
 from stustapay.tse.diebold_nixdorf_usb.handler import DieboldNixdorfUSBTSE, ExportError
@@ -259,6 +259,33 @@ async def test_interrupted_synchronizations_are_marked_as_failed(
     assert state.latest_export.status == TseExportStatus.failed
 
 
+async def test_unsynced_tses_and_archived_events(
+    handler: DieboldNixdorfUSBTSE,
+    setup_test_db_pool: asyncpg.Pool,
+    db_connection: Connection,
+    tse_service: TseService,
+    tse: Tse,
+    event_node: Node,
+    event_admin_token: str,
+):
+    async def unsynced() -> list[int]:
+        tses = await tse_service.list_unsynced_tses(token=event_admin_token, node_id=event_node.id)
+        return [t.id for t in tses]
+
+    ids = {"token": event_admin_token, "node_id": event_node.id, "tse_id": tse.id}
+    assert await unsynced() == [tse.id]
+
+    await tse_service.request_tse_export(**ids)
+    await run_pending_export(setup_test_db_pool, tse.id, handler)
+    assert await unsynced() == []
+
+    await db_connection.execute("update node set read_only = true where id = $1", event_node.id)
+    with pytest.raises(NodeIsReadOnly):
+        await tse_service.request_tse_export(**ids)
+    # the stored export stays available
+    await _download(tse_service, event_admin_token, event_node, tse)
+
+
 async def test_footer_padding_does_not_corrupt_the_archive(
     simulator: WebsocketInterface,
     handler: DieboldNixdorfUSBTSE,
@@ -451,5 +478,7 @@ async def test_wrapper_synchronizes_while_signing(
         second_order = await book_order()
         await _wait_for(lambda: is_signed(second_order))
         assert (await state()).needs_sync
+        unsynced = await tse_service.list_unsynced_tses(token=event_admin_token, node_id=event_node.id)
+        assert [t.id for t in unsynced] == [tse.id]
     finally:
         await wrapper.stop()

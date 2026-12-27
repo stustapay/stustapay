@@ -407,6 +407,11 @@ export const translations = {
       confirmTitle: "Confirm archive node",
       confirmContent:
         'Are you sure you want to archive the node "{{nodeName}}". This is irreversible and will prevent any changes from being made to this node.',
+      unsyncedTses:
+        "The following TSEs may have data which has not been synchronized: {{tses}}. This is the last chance to synchronize them on their detail page, which is not possible anymore after archiving.",
+      unsyncedDisabledTses:
+        "The following TSEs are disabled and can not be synchronized, but may have data which is not stored in StuStaPay: {{tses}}. Make sure to keep the devices or export them by other means.",
+      unsyncedTsesUnknown: "Could not check whether all TSE data has been synchronized.",
       success: "Sucessfully archived node",
       error: "Error while archiving node",
     },

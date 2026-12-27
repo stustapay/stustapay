@@ -5781,6 +5781,60 @@
         }
       }
     },
+    "/tses/unsynced": {
+      "get": {
+        "tags": [
+          "tses"
+        ],
+        "summary": "List Unsynced Tses",
+        "operationId": "list_unsynced_tses",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Tse"
+                  },
+                  "title": "Response List Unsynced Tses Tses Unsynced Get"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/tses/{tse_id}": {
       "post": {
         "tags": [

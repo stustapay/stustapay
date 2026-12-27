@@ -22,6 +22,11 @@ async def create_tse(token: CurrentAuthToken, tse_service: ContextTseService, ne
     return await tse_service.create_tse(token=token, new_tse=new_tse, node_id=node_id)
 
 
+@router.get("/unsynced", response_model=list[Tse])
+async def list_unsynced_tses(token: CurrentAuthToken, tse_service: ContextTseService, node_id: int):
+    return await tse_service.list_unsynced_tses(token=token, node_id=node_id)
+
+
 @router.post("/{tse_id}", response_model=Tse)
 async def update_tse(
     token: CurrentAuthToken,

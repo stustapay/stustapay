@@ -327,6 +327,9 @@ import type {
   ListTsesData,
   ListTsesErrors,
   ListTsesResponses,
+  ListUnsyncedTsesData,
+  ListUnsyncedTsesErrors,
+  ListUnsyncedTsesResponses,
   ListUserRoleAssignmentsData,
   ListUserRoleAssignmentsErrors,
   ListUserRoleAssignmentsResponses,
@@ -1775,6 +1778,18 @@ export const createTse = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  });
+
+/**
+ * List Unsynced Tses
+ */
+export const listUnsyncedTses = <ThrowOnError extends boolean = false>(
+  options: Options<ListUnsyncedTsesData, ThrowOnError>
+): RequestResult<ListUnsyncedTsesResponses, ListUnsyncedTsesErrors, ThrowOnError> =>
+  (options.client ?? client).get<ListUnsyncedTsesResponses, ListUnsyncedTsesErrors, ThrowOnError>({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/tses/unsynced",
+    ...options,
   });
 
 /**

@@ -8796,6 +8796,42 @@ export type CreateTseResponses = {
 
 export type CreateTseResponse = CreateTseResponses[keyof CreateTseResponses];
 
+export type ListUnsyncedTsesData = {
+  body?: never;
+  path?: never;
+  query: {
+    /**
+     * Node Id
+     */
+    node_id: number;
+  };
+  url: "/tses/unsynced";
+};
+
+export type ListUnsyncedTsesErrors = {
+  /**
+   * Not found
+   */
+  404: unknown;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type ListUnsyncedTsesError = ListUnsyncedTsesErrors[keyof ListUnsyncedTsesErrors];
+
+export type ListUnsyncedTsesResponses = {
+  /**
+   * Response List Unsynced Tses Tses Unsynced Get
+   *
+   * Successful Response
+   */
+  200: Array<Tse>;
+};
+
+export type ListUnsyncedTsesResponse = ListUnsyncedTsesResponses[keyof ListUnsyncedTsesResponses];
+
 export type UpdateTseData = {
   body: UpdateTse;
   path: {

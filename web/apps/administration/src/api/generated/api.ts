@@ -972,6 +972,15 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["tses"],
       }),
+      listUnsyncedTses: build.query<ListUnsyncedTsesApiResponse, ListUnsyncedTsesApiArg>({
+        query: (queryArg) => ({
+          url: `/tses/unsynced`,
+          params: {
+            node_id: queryArg.nodeId,
+          },
+        }),
+        providesTags: ["tses"],
+      }),
       updateTse: build.mutation<UpdateTseApiResponse, UpdateTseApiArg>({
         query: (queryArg) => ({
           url: `/tses/${queryArg.tseId}`,
@@ -1959,6 +1968,10 @@ export type CreateTseApiResponse = /** status 200 Successful Response */ Tse;
 export type CreateTseApiArg = {
   nodeId: number;
   newTse: NewTse;
+};
+export type ListUnsyncedTsesApiResponse = /** status 200 Successful Response */ Tse[];
+export type ListUnsyncedTsesApiArg = {
+  nodeId: number;
 };
 export type UpdateTseApiResponse = /** status 200 Successful Response */ Tse;
 export type UpdateTseApiArg = {
@@ -3856,6 +3869,8 @@ export const {
   useListTsesQuery,
   useLazyListTsesQuery,
   useCreateTseMutation,
+  useListUnsyncedTsesQuery,
+  useLazyListUnsyncedTsesQuery,
   useUpdateTseMutation,
   useGetTseExportStateQuery,
   useLazyGetTseExportStateQuery,

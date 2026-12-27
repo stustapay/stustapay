@@ -223,6 +223,27 @@ class TseService(Service[Config]):
     @with_db_transaction(read_only=True)
     @requires_node(event_only=False)
     @requires_user(node_privileges=[NodePrivilege.node_administration])
+    async def list_unsynced_tses(self, *, conn: Connection, node: Node) -> list[Tse]:
+        """
+        All TSEs in the subtree of the node which may have data that is not part of their stored export.
+        """
+        return await conn.fetch_many(
+            Tse,
+            """
+            select t.*
+            from tse t
+            join node n on t.node_id = n.id
+            join tse_sync_state s on s.tse_id = t.id
+            -- TSEs in state new have never been connected and therefore hold no data of ours
+            where (n.id = $1 or $1 = any(n.parent_ids)) and t.status != 'new' and s.needs_sync
+            order by t.name
+            """,
+            node.id,
+        )
+
+    @with_db_transaction(read_only=True)
+    @requires_node(event_only=False)
+    @requires_user(node_privileges=[NodePrivilege.node_administration])
     async def get_tse_export_download(self, *, conn: Connection, node: Node, tse_id: int) -> TseExportDownload:
         tse = await _fetch_visible_tse(conn=conn, node=node, tse_id=tse_id)
         exports = await conn.fetch(

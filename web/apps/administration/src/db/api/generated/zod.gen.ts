@@ -3167,6 +3167,17 @@ export const zCreateTseQuery = z.object({
  */
 export const zCreateTseResponse = zTse;
 
+export const zListUnsyncedTsesQuery = z.object({
+  node_id: z.int(),
+});
+
+/**
+ * Response List Unsynced Tses Tses Unsynced Get
+ *
+ * Successful Response
+ */
+export const zListUnsyncedTsesResponse = z.array(zTse);
+
 export const zUpdateTseBody = zUpdateTse;
 
 export const zUpdateTsePath = z.object({
