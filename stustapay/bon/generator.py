@@ -41,16 +41,13 @@ class GeneratorWorker:
 
         self.db_hook = DatabaseHook(self.pool, "bon", self.handle_hook, hook_timeout=30)
 
-        self.tasks = [
-            asyncio.create_task(self.db_hook.run()),
-            asyncio.create_task(run_healthcheck(db, service_name="bon")),
-        ]
-
+        # a TaskGroup propagates unexpected failures and cancels the sibling task.
         try:
-            await asyncio.gather(
-                *self.tasks,
-                return_exceptions=True,
-            )
+            async with asyncio.TaskGroup() as tg:
+                self.tasks = [
+                    tg.create_task(self.db_hook.run()),
+                    tg.create_task(run_healthcheck(db, service_name="bon")),
+                ]
         except asyncio.CancelledError:
             pass
 
