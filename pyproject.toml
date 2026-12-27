@@ -19,7 +19,7 @@ dependencies = [
     # sftkit 0.5.0 renames operation ids by iterating app.routes, which does not work with the lazy
     # include_router introduced in fastapi 0.137 (changes all generated client function names)
     "fastapi<0.137.0",
-    "bcrypt==4.0.1",
+    "bcrypt==5.1.0",
     "passlib[bcrypt]==1.9.6",
     "PyYAML==6.0.5",
     "python-jose[cryptography]==3.5.0",
