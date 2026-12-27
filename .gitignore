@@ -2,7 +2,6 @@
 
 # python
 __pycache__
-.mypy_cache
 *.pyc
 *.pyo
 *.egg-info
@@ -17,6 +16,7 @@ pyvenv.cfg
 # building
 MANIFEST
 dist/
+build-area/
 app/chip_debug/release/
 
 # testing

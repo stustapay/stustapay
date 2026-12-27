@@ -903,6 +903,7 @@ class UserService(Service[Config]):
         session_id = await conn.fetchval("insert into usr_session (usr) values ($1) returning id", user_id)
         token = self.auth_service.create_user_access_token(UserTokenMetadata(user_id=user_id, session_id=session_id))
         user = await self.auth_service.get_user_from_token(conn=conn, token=token)
+        assert user is not None
         return UserLoginResult(
             available_nodes=None,
             success=UserLoginSuccess(

@@ -8,7 +8,7 @@ from pydantic import BaseModel
 
 repo_root = Path(__file__).parent.parent
 
-debian_changelog_template = """stustapay ({new_version}) stable; urgency=medium
+debian_changelog_template = """stustapay ({new_version}) bookworm trixie; urgency=medium
 
   * StuStaPay release {new_version}
 

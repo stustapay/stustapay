@@ -714,6 +714,7 @@ async def test_cashier_close_out(
             closing_out_user_id=admin.id,
         ),
     )
+    assert cashier_info.cash_drawer_balance is not None
     assert close_out_result.imbalance == actual_balance - cashier_info.cash_drawer_balance
 
     await assert_account_balance(account_id=register.account_id, expected_balance=0)

@@ -11,15 +11,15 @@ format:
 	uv run ruff format
 
 .PHONY: lint
-lint: ruff pylint mypy
+lint: ruff pylint ty
 
 .PHONY: pylint
 pylint:
 	uv run pylint stustapay
 
-.PHONY: mypy
-mypy:
-	uv run mypy stustapay
+.PHONY: ty
+ty:
+	uv run ty check stustapay
 
 .PHONY: ruff
 ruff:

@@ -133,6 +133,8 @@ async def _apply_restore_config(conn: Connection, restore_config: DatabaseRestor
 
 
 async def load_test_dump(db: Database, dump_file: Path, restore_config: DatabaseRestoreConfig):
+    if db.config.user is None or db.config.host is None:
+        raise ValueError("loading a dump requires the database user and host to be configured")
     ret = subprocess.run(
         [
             "pg_restore",

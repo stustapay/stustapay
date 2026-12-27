@@ -10,13 +10,14 @@
 
 ## Build, Test, and Development Commands
 - `make test` — runs `pytest` with doctests and coverage against `stustapay`.
-- `make lint` — runs `ruff`, `pylint`, and `mypy` checks; use `make ruff-fix` for autofixes.
+- `make lint` — runs `ruff`, `pylint`, and `ty` checks; use `make ruff-fix` for autofixes.
 - `make format` / `make check-format` — format with Ruff or verify formatting.
 - `uv run stustapay -c config.yaml administration-api` — example service entrypoint; adjust command for `customerportal-api` or `terminalserver-api`.
 - `npx nx serve customerportal` or `npx nx serve administration` in the `web` subfolder starts the dev loop for the frontend
 - `npx nx e2e customerportal-e2e` in the `web` subfolder runs customer portal Playwright e2e tests (requires test Postgres from `docker compose -f docker/docker-compose.devel.yaml up -d postgres_test`)
 - `make generate-openapi` — regenerate `api/*.json` from the configured services.
 - `make sync-contract` — regenerate backend OpenAPI specs plus web and Android generated clients.
+- `cd web && npm ci && npx nx run-many --target=build` followed by `uv run --only-group debian debmagic build binary --distro trixie` builds the Debian package with [debmagic](https://github.com/SFTtech/debmagic) in a docker container (requires docker). The frontends are not built by the package build, the prebuilt `web/dist/apps/{administration,customerportal}` are expected. The target distros are listed in `debian/changelog`; the `.deb` ends up in `build-area/`.
 - `uv run sftkit create-migration <migration-name>` to create a new database migration. Don't forget to update the new `CURRENT_REVISION` in `stustapay/core/database.py`.
 
 ## Testing Guidelines

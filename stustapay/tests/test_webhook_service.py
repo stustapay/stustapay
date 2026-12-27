@@ -23,7 +23,7 @@ async def test_trigger_webhook_with_valid_token(
     event_admin_token: str,
     event_node: Node,
 ):
-    webhook_service.pretix_provider.pretix_webhook = AsyncMock()  # type: ignore
+    webhook_service.pretix_provider.pretix_webhook = AsyncMock()
     url = await webhook_service.get_webhook_url(
         token=event_admin_token, node_id=event_node.id, webhook_type=WebhookType.pretix
     )
@@ -38,7 +38,7 @@ async def test_trigger_webhook_with_valid_token(
 async def test_trigger_webhook_with_invalid_token(
     webhook_service: WebhookService,
 ):
-    webhook_service.pretix_provider.pretix_webhook = AsyncMock()  # type: ignore
+    webhook_service.pretix_provider.pretix_webhook = AsyncMock()
 
     await webhook_service.trigger_webhook(token="invalid-token", payload={"action": "test"})
 

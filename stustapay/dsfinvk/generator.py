@@ -419,7 +419,8 @@ class Generator:
         a.LOC_PLZ = event_settings.bon_zip
         a.LOC_ORT = event_settings.bon_city
         a.LOC_LAND = event_settings.bon_country
-        a.USTID = event_settings.ust_id
+        # FIXME: Stamm_Orte has no `USTID` field (it is `LOC_USTID`), so this is silently dropped from the export
+        a.USTID = event_settings.ust_id  # ty: ignore[missing-attribute]
 
         self.c.add(a)
         ### \locations.csv ###
@@ -439,7 +440,8 @@ class Generator:
         a.KASSE_SW_BRAND = kasse_sw_brand
         a.KASSE_SW_VERSION = stustapay_version
         a.KASSE_BASISWAEH_CODE = event_settings.currency_identifier
-        a.KASSE_UST_ZUORDNUNG = ""  # puh?
+        # FIXME: Stamm_Kassen has no `KASSE_UST_ZUORDNUNG` field (only `KEINE_UST_ZUORDNUNG`), silently dropped
+        a.KASSE_UST_ZUORDNUNG = ""  # ty: ignore[missing-attribute]
 
         self.c.add(a)
         ### \cashregister.csv ###

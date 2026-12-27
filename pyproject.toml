@@ -44,14 +44,15 @@ stustapay = "stustapay.cli.main:main"
 dev = [
     "pre-commit",
     "ruff",
-    "mypy",
     "pylint",
     "types-PyYAML",
     "types-python-dateutil",
     "types-pytz",
     "bump-my-version",
+    "ty>=1.5.0",
     { include-group = "test" },
 ]
+debian = ["debmagic==0.0.1a9"]
 test = ["pytest==9.2.0", "pytest-asyncio==1.5.0", "pytest-cov==7.1.0"]
 
 [project.urls]
@@ -63,11 +64,18 @@ Source = "https://github.com/stustapay/stustapay"
 namespaces = false
 exclude = ["stustapay.tests*", "tests*"]
 
+[tool.setuptools.package-data]
+"stustapay.core" = ["schema/db/*.sql", "schema/db_code/*.sql"]
+"stustapay.reports" = ["assets/*"]
+"stustapay.dsfinvk" = ["assets/*", "dsfinvk/LICENSE", "dsfinvk/README.rst"]
+
+[tool.uv.dependency-groups]
+# only used to run debmagic for building the debian packages, which requires a newer python than the package itself
+debian = { requires-python = ">=3.12" }
+
 [tool.sftkit]
 db_code_dir = "stustapay/core/schema/db_code"
 db_migrations_dir = "stustapay/core/schema/db"
-
-target_debian_distros = ["debian:bookworm", "debian:trixie"]
 
 [tool.pylint]
 extension-pkg-whitelist = ["pydantic"]
@@ -89,17 +97,28 @@ disable = [
 [tool.ruff]
 line-length = 120
 target-version = "py311"
-exclude = [".git", ".idea", ".mypy_cache", ".venv*", "docs"]
+exclude = [".git", ".idea", ".venv*", "docs"]
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "PLE", "PLW"]
 ignore = ["E722"]
 
-[tool.mypy]
-ignore_missing_imports = true
-check_untyped_defs = true
-pretty = true
-plugins = ["pydantic.mypy"]
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["stustapay"]
+
+[tool.ty.rules]
+# pydantic models intentionally narrow field types in subclasses (e.g. `Optional[float]` -> `float`)
+incompatible-mutable-override = "ignore"
+
+[[tool.ty.overrides]]
+# pandas' `itertuples()` yields namedtuples, but is typed as `tuple[Any, ...]`
+include = ["stustapay/reports/daily_reports.py"]
+
+[tool.ty.overrides.rules]
+missing-attribute = "ignore"
 
 [tool.coverage.run]
 source = ["stustapay"]

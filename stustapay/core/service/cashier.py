@@ -200,6 +200,7 @@ class CashierService(Service[Config]):
         if cashier.cash_register_id is None:
             raise InvalidCloseOutException("Cashier does not have a cash register")
         expected_balance = cashier.cash_drawer_balance
+        assert expected_balance is not None
 
         is_logged_in = await conn.fetchval("select exists(select from terminal where active_user_id = $1)", cashier_id)
         if is_logged_in:
