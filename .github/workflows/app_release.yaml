@@ -5,20 +5,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           lfs: true
       - name: pull lfs objects
         run: git lfs pull
       - name: get java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           java-version: "17"
           distribution: "temurin"
           cache: gradle
       - name: setup gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: decode keystore
         env:
           ANDROID_KEY_STORE: ${{ secrets.ANDROID_KEY_STORE }}
@@ -42,7 +42,7 @@ jobs:
         working-directory: ./app
         run: ./gradlew app:assembleRelease
       - name: upload apk
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-release-build
           path: ./app/app/build/outputs/apk/release/app-release.apk
