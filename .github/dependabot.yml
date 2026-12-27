@@ -75,19 +75,3 @@ updates:
       actions-minor-and-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
-
-  # Android app (app/build.gradle)
-  - package-ecosystem: "gradle"
-    directory: "/app"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Europe/Berlin"
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: "chore(app)"
-    groups:
-      app-minor-and-patch:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
