@@ -109,7 +109,7 @@ dependencies {
     implementation "io.ktor:ktor-client-content-negotiation:$ktor_version"
     implementation "io.ktor:ktor-serialization-kotlinx-json:$ktor_version"
     implementation "io.ktor:ktor-client-logging:$ktor_version"
-    implementation 'androidx.databinding:databinding-runtime:9.2.1'
+    implementation 'androidx.databinding:databinding-runtime:9.5.3'
     implementation "androidx.datastore:datastore:1.2.1"
     implementation 'com.sumup:merchant-api:1.4.0'
     implementation 'com.sumup:merchant-sdk:5.0.3'
