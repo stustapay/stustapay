@@ -1,11 +1,14 @@
 import { nxCopyAssetsPlugin } from "@nx/vite/plugins/nx-copy-assets.plugin";
-import { nxViteTsPaths } from "@nx/vite/plugins/nx-tsconfig-paths.plugin";
+import { nxReadySignal } from "@nx/vite/plugins/nx-ready-signal.plugin";
 import react from "@vitejs/plugin-react";
 /// <reference types='vitest' />
 import { defineConfig } from "vite";
 import checker from "vite-plugin-checker";
 
 export default defineConfig(() => ({
+  resolve: {
+    tsconfigPaths: true,
+  },
   root: __dirname,
   cacheDir: "../../node_modules/.vite/apps/customerportal",
   server: {
@@ -24,9 +27,9 @@ export default defineConfig(() => ({
   },
   plugins: [
     react(),
-    nxViteTsPaths(),
     nxCopyAssetsPlugin(["*.md"]),
     checker({ typescript: { tsconfigPath: "tsconfig.app.json" } }),
+    nxReadySignal(),
   ],
   // Uncomment this if you are using workers.
   // worker: {
