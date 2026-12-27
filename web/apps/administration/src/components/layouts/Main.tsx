@@ -9,6 +9,8 @@ export const Main = styled("main", {
   isDesktop?: boolean;
 }>(({ theme, open, isDesktop }) => ({
   flexGrow: 1,
+  // allow shrinking below the content width, so wide content scrolls instead of stretching the page
+  minWidth: 0,
   padding: theme.spacing(3),
   ...(isDesktop && {
     transition: theme.transitions.create("margin", {

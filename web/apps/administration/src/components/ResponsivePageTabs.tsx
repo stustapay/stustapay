@@ -85,7 +85,13 @@ export const ResponsivePageTabs: React.FC<ResponsivePageTabsProps> = ({ value, t
   }
 
   return (
-    <Tabs value={activeValue} sx={{ borderBottom: 1, borderColor: "divider", ...sx }} aria-label={ariaLabel}>
+    <Tabs
+      value={activeValue}
+      variant="scrollable"
+      scrollButtons="auto"
+      sx={{ borderBottom: 1, borderColor: "divider", ...sx }}
+      aria-label={ariaLabel}
+    >
       {tabs.map((tab) => (
         <Tab
           key={tab.value}

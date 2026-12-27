@@ -87,8 +87,8 @@ const BreadcrumbHeader: React.FC = () => {
 export const AuthenticatedRoot: React.FC = () => {
   const { t } = useTranslation();
   const theme = useTheme();
-  const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
-  const [open, setOpen] = React.useState(false);
+  const isDesktop = useMediaQuery(theme.breakpoints.up("md"), { noSsr: true });
+  const [open, setOpen] = React.useState(isDesktop);
   const location = useLocation();
   const [logout] = useLogoutMutation();
   const navigate = useNavigate();
