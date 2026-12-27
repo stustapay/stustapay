@@ -21,5 +21,10 @@ export default defineConfig({
     "react/react-in-jsx-scope": "off",
     "eslint/no-shadow": "off",
     "vitest/expect-expect": "off",
+    // react-compiler style rules added in newer oxlint versions, existing code has not been migrated yet
+    "react/set-state-in-effect": "off",
+    "react/no-deriving-state-in-effects": "off",
+    "react/exhaustive-effect-dependencies": "off",
+    "react/refs": "off",
   },
 });
