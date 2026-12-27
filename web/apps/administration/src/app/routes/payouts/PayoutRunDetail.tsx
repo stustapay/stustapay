@@ -20,6 +20,7 @@ import { CustomerRoutes, PayoutRunRoutes } from "@/app/routes";
 import { DetailField, DetailLayout, DetailNumberField, DetailView, UserDetailField } from "@/components";
 import { LayoutAction } from "@/components/layouts/types";
 import { UserTagCell, userTagValueGetter } from "@/components/table/UserTagCell";
+import { downloadBlob } from "@/core/download";
 import {
   getPayoutRunCollection,
   getPayoutRunPayoutCollection,
@@ -91,12 +92,7 @@ export const PayoutRunDetail: React.FC = () => {
         nodeId: currentNode.id,
         payoutRunId: Number(payoutRunId),
       }).unwrap();
-      const url = window.URL.createObjectURL(new Blob([data], { type: "text/csv" }));
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `bank_export__run_${payoutRunId}.csv`);
-      link.click();
-      link.remove();
+      downloadBlob(new Blob([data], { type: "text/csv" }), `bank_export__run_${payoutRunId}.csv`);
     } catch {
       toast.error("Error downloading csv");
     }
@@ -108,12 +104,7 @@ export const PayoutRunDetail: React.FC = () => {
         nodeId: currentNode.id,
         payoutRunId: Number(payoutRunId),
       }).unwrap();
-      const url = window.URL.createObjectURL(new Blob([data], { type: "text/xml" }));
-      const link = document.createElement("a");
-      link.setAttribute("href", url);
-      link.setAttribute("download", `sepa__run_${payoutRunId}.xml`);
-      link.click();
-      link.remove();
+      downloadBlob(new Blob([data], { type: "text/xml" }), `sepa__run_${payoutRunId}.xml`);
     } catch {
       toast.error("Error downloading csv");
     }

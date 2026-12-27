@@ -58,3 +58,31 @@ class Tse(NewTse):
     process_data_encoding: Optional[str]
     tse_description: Optional[str]
     certificate_date: Optional[str]
+
+
+class TseExportStatus(enum.Enum):
+    pending = "pending"
+    running = "running"
+    done = "done"
+    failed = "failed"
+
+
+class TseExport(BaseModel):
+    id: int
+    tse_id: int
+    status: TseExportStatus
+    requested_at: datetime
+    is_full: bool
+    started_at: Optional[datetime]
+    finished_at: Optional[datetime]
+    n_bytes: int
+    error_message: Optional[str]
+
+
+class TseExportState(BaseModel):
+    latest_export: Optional[TseExport]
+    # everything signed before this point in time is part of the stored export, None if there is none
+    synced_until: Optional[datetime]
+    stored_bytes: int
+    # there may be data on the TSE which is not part of the stored export
+    needs_sync: bool

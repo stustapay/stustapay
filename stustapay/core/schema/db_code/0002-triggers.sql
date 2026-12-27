@@ -406,6 +406,26 @@ create trigger till_tse_history_deny_update_delete
     for each row
 execute function deny_in_trigger();
 
+create or replace function deny_change_of_completed_tse_export() returns trigger
+    language plpgsql as
+$$
+begin
+    -- data of failed synchronizations may be removed again, data of completed ones is immutable
+    if TG_OP = 'DELETE' and not exists (select 1 from tse_export where id = OLD.export_id and status = 'done') then
+        return OLD;
+    end if;
+    raise exception 'the data of a TSE export cannot be changed';
+end;
+$$
+    set search_path = "$user", public;
+
+drop trigger if exists tse_export_chunk_deny_update_delete on tse_export_chunk;
+create trigger tse_export_chunk_deny_update_delete
+    before update or delete
+    on tse_export_chunk
+    for each row
+execute function deny_change_of_completed_tse_export();
+
 create or replace function new_order_added() returns trigger as
 $$
 begin

@@ -12,9 +12,13 @@ from stustapay.core.schema.tse import Tse
 from stustapay.core.service.tree.common import fetch_node
 
 from .config import get_tse_handler
+from .export import fail_orphaned_exports
 from .wrapper import TSEWrapper
 
 LOGGER = logging.getLogger(__name__)
+
+# connections shared by the hook, the healthcheck and the exports
+N_SHARED_CONNECTIONS = 10
 
 
 class SignatureProcessor:
@@ -26,7 +30,10 @@ class SignatureProcessor:
 
     async def run(self) -> None:
         db = get_database(self.config.database)
-        self.db_pool = await db.create_pool()
+        # each TSE wrapper permanently occupies a connection
+        async with await db.create_pool(n_connections=1) as pool:
+            n_tses = await pool.fetchval("select count(*) from tse")
+        self.db_pool = await db.create_pool(n_connections=N_SHARED_CONNECTIONS + n_tses)
 
         async with contextlib.AsyncExitStack() as aes:
             aes.push_async_callback(self.db_pool.close)
@@ -54,6 +61,8 @@ class SignatureProcessor:
                 """
             )
 
+            await fail_orphaned_exports(self.db_pool)
+
             # initialize the TSE wrappers
             async with self.db_pool.acquire() as conn:
                 tses_in_db = await conn.fetch_many(
@@ -77,12 +86,11 @@ class SignatureProcessor:
             LOGGER.info(f"Configured TSEs: {self.tses}")
 
             db_hook = DatabaseHook(self.db_pool, "tse_signature", self.handle_hook, initial_run=True)
-            await db_hook.run()
-            await asyncio.gather(
-                db_hook.run(),
-                run_healthcheck(db, service_name="tses"),
-                return_exceptions=True,
-            )
+            # run the hook and the healthcheck concurrently; both loop until cancelled.
+            # a TaskGroup propagates unexpected failures and cancels the sibling task.
+            async with asyncio.TaskGroup() as tg:
+                tg.create_task(db_hook.run())
+                tg.create_task(run_healthcheck(db, service_name="tses"))
 
     async def _handle_feral_tses(self, conn: Connection):
         feral_till_id_rows = await conn.fetch(

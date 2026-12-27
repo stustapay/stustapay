@@ -1,4 +1,7 @@
 # pylint: disable=protected-access,redefined-outer-name,unexpected-keyword-arg,missing-kwoa
+from collections.abc import AsyncGenerator
+
+import asyncpg
 from sftkit.database import Connection
 
 from stustapay.core.schema.terminal import NewTerminal
@@ -46,6 +49,9 @@ class FakeTSEHandler(TSEHandler):
     async def get_client_ids(self) -> list[str]:
         return sorted(self.client_ids)
 
+    def export(self, offset: int) -> AsyncGenerator[bytes, None]:
+        raise NotImplementedError()
+
     def get_master_data(self) -> TSEMasterData:
         return MASTER_DATA
 
@@ -57,6 +63,7 @@ class FakeTSEHandler(TSEHandler):
 
 
 async def test_tse_wrapper_deregisters_foreign_client_ids(
+    setup_test_db_pool: asyncpg.Pool,
     db_connection: Connection,
     event_node: Node,
     till: Till,
@@ -103,7 +110,7 @@ async def test_tse_wrapper_deregisters_foreign_client_ids(
     wrapper = TSEWrapper(tse_id=tse.id, factory_function=lambda: handler)
     wrapper._tse_handler = handler
 
-    await wrapper._tse_handler_loop(db_connection)
+    await wrapper._tse_handler_loop(db_connection, setup_test_db_pool)
 
     assert handler.client_ids == {str(till.id)}
     assert wrapper._tills == {str(till.id)}

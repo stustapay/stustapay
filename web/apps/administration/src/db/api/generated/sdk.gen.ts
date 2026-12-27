@@ -12,6 +12,9 @@ import type {
   CancelOrderData,
   CancelOrderErrors,
   CancelOrderResponses,
+  CancelTseExportData,
+  CancelTseExportErrors,
+  CancelTseExportResponses,
   ChangeMdmDeviceMappingData,
   ChangeMdmDeviceMappingErrors,
   ChangeMdmDeviceMappingResponses,
@@ -132,6 +135,9 @@ import type {
   DisableAccountData,
   DisableAccountErrors,
   DisableAccountResponses,
+  DownloadTseExportData,
+  DownloadTseExportErrors,
+  DownloadTseExportResponses,
   EditOrderData,
   EditOrderErrors,
   EditOrderResponses,
@@ -240,6 +246,9 @@ import type {
   GetTreeForCurrentUserData,
   GetTreeForCurrentUserErrors,
   GetTreeForCurrentUserResponses,
+  GetTseExportStateData,
+  GetTseExportStateErrors,
+  GetTseExportStateResponses,
   GetUserTagDetailData,
   GetUserTagDetailErrors,
   GetUserTagDetailResponses,
@@ -318,6 +327,9 @@ import type {
   ListTsesData,
   ListTsesErrors,
   ListTsesResponses,
+  ListUnsyncedTsesData,
+  ListUnsyncedTsesErrors,
+  ListUnsyncedTsesResponses,
   ListUserRoleAssignmentsData,
   ListUserRoleAssignmentsErrors,
   ListUserRoleAssignmentsResponses,
@@ -366,6 +378,9 @@ import type {
   RemoveFromTerminalData,
   RemoveFromTerminalErrors,
   RemoveFromTerminalResponses,
+  RequestTseExportData,
+  RequestTseExportErrors,
+  RequestTseExportResponses,
   RevokePayoutRunData,
   RevokePayoutRunErrors,
   RevokePayoutRunResponses,
@@ -1766,6 +1781,18 @@ export const createTse = <ThrowOnError extends boolean = false>(
   });
 
 /**
+ * List Unsynced Tses
+ */
+export const listUnsyncedTses = <ThrowOnError extends boolean = false>(
+  options: Options<ListUnsyncedTsesData, ThrowOnError>
+): RequestResult<ListUnsyncedTsesResponses, ListUnsyncedTsesErrors, ThrowOnError> =>
+  (options.client ?? client).get<ListUnsyncedTsesResponses, ListUnsyncedTsesErrors, ThrowOnError>({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/tses/unsynced",
+    ...options,
+  });
+
+/**
  * Update Tse
  */
 export const updateTse = <ThrowOnError extends boolean = false>(
@@ -1779,6 +1806,54 @@ export const updateTse = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  });
+
+/**
+ * Cancel Tse Export
+ */
+export const cancelTseExport = <ThrowOnError extends boolean = false>(
+  options: Options<CancelTseExportData, ThrowOnError>
+): RequestResult<CancelTseExportResponses, CancelTseExportErrors, ThrowOnError> =>
+  (options.client ?? client).delete<CancelTseExportResponses, CancelTseExportErrors, ThrowOnError>({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/tses/{tse_id}/export",
+    ...options,
+  });
+
+/**
+ * Get Tse Export State
+ */
+export const getTseExportState = <ThrowOnError extends boolean = false>(
+  options: Options<GetTseExportStateData, ThrowOnError>
+): RequestResult<GetTseExportStateResponses, GetTseExportStateErrors, ThrowOnError> =>
+  (options.client ?? client).get<GetTseExportStateResponses, GetTseExportStateErrors, ThrowOnError>({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/tses/{tse_id}/export",
+    ...options,
+  });
+
+/**
+ * Request Tse Export
+ */
+export const requestTseExport = <ThrowOnError extends boolean = false>(
+  options: Options<RequestTseExportData, ThrowOnError>
+): RequestResult<RequestTseExportResponses, RequestTseExportErrors, ThrowOnError> =>
+  (options.client ?? client).post<RequestTseExportResponses, RequestTseExportErrors, ThrowOnError>({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/tses/{tse_id}/export",
+    ...options,
+  });
+
+/**
+ * Download Tse Export
+ */
+export const downloadTseExport = <ThrowOnError extends boolean = false>(
+  options: Options<DownloadTseExportData, ThrowOnError>
+): RequestResult<DownloadTseExportResponses, DownloadTseExportErrors, ThrowOnError> =>
+  (options.client ?? client).get<DownloadTseExportResponses, DownloadTseExportErrors, ThrowOnError>({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/tses/{tse_id}/export/download",
+    ...options,
   });
 
 /**

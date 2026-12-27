@@ -14,6 +14,7 @@ from sftkit.util import create_task_protected
 from stustapay.core.schema.tax_type import TaxType
 from stustapay.tse.zahlungsart import zahlungsart_for_payment_method
 
+from .export import fail_interrupted_exports, run_pending_export
 from .handler import TSEHandler, TSESignature, TSESignatureRequest
 from .kassenbeleg_v1 import Kassenbeleg_V1
 
@@ -64,7 +65,7 @@ class TSEWrapper:
                     async with self._factory_function() as tse_handler:
                         if tse_handler is not None:
                             self._tse_handler = tse_handler
-                            await self._tse_handler_loop(conn)
+                            await self._tse_handler_loop(conn, db_pool)
                 except Exception:
                     LOGGER.error(f"{self.name!r}: {traceback.format_exc()}")
                 if self._stop:
@@ -134,10 +135,26 @@ class TSEWrapper:
 
                 await asyncio.sleep(2)
 
-    async def _tse_handler_loop(self, conn: Connection):
+    async def _export_loop(self, db_pool: asyncpg.Pool, tse_handler: TSEHandler):
+        """
+        Executes requested TAR exports. Runs concurrently to the signing as an export can take a long time.
+        """
+        while True:
+            try:
+                await fail_interrupted_exports(db_pool, self.tse_id)
+                while not tse_handler.is_stop_set():
+                    await run_pending_export(db_pool, self.tse_id, tse_handler)
+                    await asyncio.sleep(2)
+                return
+            except Exception:
+                LOGGER.error(f"{self.name!r}: {traceback.format_exc()}")
+                await asyncio.sleep(2)
+
+    async def _tse_handler_loop(self, conn: Connection, db_pool: asyncpg.Pool):
         """
         Loops on self._tse_handler until the connection breaks down
         or self._stop is set.
+        Also executes requested TAR exports.
         """
         assert self._tse_handler is not None
 
@@ -258,7 +275,17 @@ class TSEWrapper:
         for client_id in sorted(extra_client_ids):
             await self._till_remove(conn, client_id)
 
-        # The TSE is now ready to be used.
+        # The TSE is now ready to be used and verified to be the one known to the database.
+        export_task = asyncio.create_task(self._export_loop(db_pool, self._tse_handler))
+        try:
+            await self._signing_loop(conn)
+        finally:
+            export_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await export_task
+
+    async def _signing_loop(self, conn: Connection):
+        assert self._tse_handler is not None
         # Ready to execute signatures from the database.
 
         while not self._stop and not self._tse_handler.is_stop_set():

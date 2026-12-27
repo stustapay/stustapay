@@ -16,7 +16,7 @@ from .schema import DB_CODE_PATH, MIGRATION_PATH
 
 logger = logging.getLogger(__name__)
 
-CURRENT_REVISION = "7ecb5a30"
+CURRENT_REVISION = "5b785690"
 DB_FUNCTION_BLACKLIST = [
     "get_default_till_dsfinvk_brand",
     "get_default_till_dsfinvk_model",
@@ -84,12 +84,23 @@ class DatabaseRestoreConfig(BaseModel):
 async def _apply_restore_config(conn: Connection, restore_config: DatabaseRestoreConfig):
     event_nodes = await conn.fetch("select id from node where event_id is not null")
     await conn.execute(
-        "update tse_signature set tse_id = null, signature_status = 'new', "
-        "transaction_process_type = null, transaction_process_data = null, tse_transaction = null, "
-        "tse_signaturenr = null, tse_start = null, tse_end = null, tse_signature = null, result_message = null"
+        """
+        update tse_signature set
+            tse_id = null,
+            signature_status = 'new',
+            transaction_process_type = null,
+            transaction_process_data = null,
+            tse_transaction = null,
+            tse_signaturenr = null,
+            tse_start = null,
+            tse_end = null,
+            tse_signature = null,
+            result_message = null
+        """
     )
     await conn.execute("truncate till_tse_history")
     await conn.execute("update till set tse_id = null")
+    await conn.execute("truncate tse_export_chunk, tse_export")
     await conn.execute("delete from tse")
     for event_node in event_nodes:
         node = await fetch_node(conn=conn, node_id=event_node["id"])

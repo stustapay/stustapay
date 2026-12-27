@@ -972,6 +972,15 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["tses"],
       }),
+      listUnsyncedTses: build.query<ListUnsyncedTsesApiResponse, ListUnsyncedTsesApiArg>({
+        query: (queryArg) => ({
+          url: `/tses/unsynced`,
+          params: {
+            node_id: queryArg.nodeId,
+          },
+        }),
+        providesTags: ["tses"],
+      }),
       updateTse: build.mutation<UpdateTseApiResponse, UpdateTseApiArg>({
         query: (queryArg) => ({
           url: `/tses/${queryArg.tseId}`,
@@ -982,6 +991,45 @@ const injectedRtkApi = api
           },
         }),
         invalidatesTags: ["tses"],
+      }),
+      getTseExportState: build.query<GetTseExportStateApiResponse, GetTseExportStateApiArg>({
+        query: (queryArg) => ({
+          url: `/tses/${queryArg.tseId}/export`,
+          params: {
+            node_id: queryArg.nodeId,
+          },
+        }),
+        providesTags: ["tses"],
+      }),
+      requestTseExport: build.mutation<RequestTseExportApiResponse, RequestTseExportApiArg>({
+        query: (queryArg) => ({
+          url: `/tses/${queryArg.tseId}/export`,
+          method: "POST",
+          params: {
+            node_id: queryArg.nodeId,
+            is_full: queryArg.isFull,
+          },
+        }),
+        invalidatesTags: ["tses"],
+      }),
+      cancelTseExport: build.mutation<CancelTseExportApiResponse, CancelTseExportApiArg>({
+        query: (queryArg) => ({
+          url: `/tses/${queryArg.tseId}/export`,
+          method: "DELETE",
+          params: {
+            node_id: queryArg.nodeId,
+          },
+        }),
+        invalidatesTags: ["tses"],
+      }),
+      downloadTseExport: build.query<DownloadTseExportApiResponse, DownloadTseExportApiArg>({
+        query: (queryArg) => ({
+          url: `/tses/${queryArg.tseId}/export/download`,
+          params: {
+            node_id: queryArg.nodeId,
+          },
+        }),
+        providesTags: ["tses"],
       }),
       listPayoutRuns: build.query<ListPayoutRunsApiResponse, ListPayoutRunsApiArg>({
         query: (queryArg) => ({
@@ -1921,11 +1969,36 @@ export type CreateTseApiArg = {
   nodeId: number;
   newTse: NewTse;
 };
+export type ListUnsyncedTsesApiResponse = /** status 200 Successful Response */ Tse[];
+export type ListUnsyncedTsesApiArg = {
+  nodeId: number;
+};
 export type UpdateTseApiResponse = /** status 200 Successful Response */ Tse;
 export type UpdateTseApiArg = {
   tseId: number;
   nodeId: number;
   updateTse: UpdateTse;
+};
+export type GetTseExportStateApiResponse = /** status 200 Successful Response */ TseExportState;
+export type GetTseExportStateApiArg = {
+  tseId: number;
+  nodeId: number;
+};
+export type RequestTseExportApiResponse = /** status 200 Successful Response */ TseExportState;
+export type RequestTseExportApiArg = {
+  tseId: number;
+  nodeId: number;
+  isFull?: boolean;
+};
+export type CancelTseExportApiResponse = /** status 200 Successful Response */ TseExportState;
+export type CancelTseExportApiArg = {
+  tseId: number;
+  nodeId: number;
+};
+export type DownloadTseExportApiResponse = /** status 200 Successful Response */ any;
+export type DownloadTseExportApiArg = {
+  tseId: number;
+  nodeId: number;
 };
 export type ListPayoutRunsApiResponse = /** status 200 Successful Response */ PayoutRunWithStats[];
 export type ListPayoutRunsApiArg = {
@@ -3077,6 +3150,24 @@ export type UpdateTse = {
   password: string;
   first_operation: string | null;
 };
+export type TseExportStatus = "pending" | "running" | "done" | "failed";
+export type TseExport = {
+  id: number;
+  tse_id: number;
+  status: TseExportStatus;
+  requested_at: string;
+  is_full: boolean;
+  started_at: string | null;
+  finished_at: string | null;
+  n_bytes: number;
+  error_message: string | null;
+};
+export type TseExportState = {
+  latest_export: TseExport | null;
+  synced_until: string | null;
+  stored_bytes: number;
+  needs_sync: boolean;
+};
 export type PayoutRunWithStats = {
   id: number;
   node_id: number;
@@ -3778,7 +3869,15 @@ export const {
   useListTsesQuery,
   useLazyListTsesQuery,
   useCreateTseMutation,
+  useListUnsyncedTsesQuery,
+  useLazyListUnsyncedTsesQuery,
   useUpdateTseMutation,
+  useGetTseExportStateQuery,
+  useLazyGetTseExportStateQuery,
+  useRequestTseExportMutation,
+  useCancelTseExportMutation,
+  useDownloadTseExportQuery,
+  useLazyDownloadTseExportQuery,
   useListPayoutRunsQuery,
   useLazyListPayoutRunsQuery,
   useCreatePayoutRunMutation,

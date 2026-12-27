@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 import { Link as RouterLink } from "react-router-dom";
 import { toast } from "react-toastify";
 
-import { useArchiveNodeMutation, useGetRestrictedEventSettingsQuery } from "@/api";
+import { useArchiveNodeMutation, useGetRestrictedEventSettingsQuery, useLazyListUnsyncedTsesQuery } from "@/api";
 import { ResponsiveTabSelect } from "@/components";
 import { useCurrentNode } from "@/hooks";
 
@@ -36,6 +36,7 @@ export const EventSettings: React.FC = () => {
   const { currentNode } = useCurrentNode();
   const { data: eventSettings, isLoading, error } = useGetRestrictedEventSettingsQuery({ nodeId: currentNode.id });
   const [archiveNode] = useArchiveNodeMutation();
+  const [listUnsyncedTses] = useLazyListUnsyncedTsesQuery();
   const openModal = useOpenModal();
 
   const tabOptions = React.useMemo(
@@ -69,11 +70,36 @@ export const EventSettings: React.FC = () => {
     );
   }
 
-  const handleArchiveNode = () => {
+  const getTseWarnings = async () => {
+    try {
+      const tses = await listUnsyncedTses({ nodeId: currentNode.id }).unwrap();
+      const joinNames = (list: typeof tses) => list.map((tse) => tse.name).join(", ");
+      const syncable = tses.filter((tse) => tse.status !== "disabled");
+      const disabled = tses.filter((tse) => tse.status === "disabled");
+      return [
+        syncable.length > 0 && t("settings.archiveNode.unsyncedTses", { tses: joinNames(syncable) }),
+        disabled.length > 0 && t("settings.archiveNode.unsyncedDisabledTses", { tses: joinNames(disabled) }),
+      ].filter((warning) => warning !== false);
+    } catch {
+      return [t("settings.archiveNode.unsyncedTsesUnknown")];
+    }
+  };
+
+  const handleArchiveNode = async () => {
+    const tseWarnings = await getTseWarnings();
     openModal({
       type: "confirm",
       title: t("settings.archiveNode.confirmTitle"),
-      content: t("settings.archiveNode.confirmContent", { nodeName: currentNode.name }),
+      content: (
+        <Stack spacing={2}>
+          {tseWarnings.map((warning) => (
+            <Alert key={warning} severity="warning">
+              {warning}
+            </Alert>
+          ))}
+          <span>{t("settings.archiveNode.confirmContent", { nodeName: currentNode.name })}</span>
+        </Stack>
+      ),
       onConfirm: () => {
         archiveNode({ nodeId: currentNode.id })
           .unwrap()

@@ -5,6 +5,7 @@ import contextlib
 import json
 import logging
 import typing
+from collections.abc import AsyncGenerator
 
 import aiohttp
 import pytz
@@ -21,6 +22,15 @@ from stustapay.tse.handler import (
 
 LOGGER = logging.getLogger(__name__)
 
+# maximum time between two events of a running export
+EXPORT_EVENT_TIMEOUT = 60
+# minimum timeout of requests sent during an export, the TSE may answer slower while it reads its storage
+EXPORT_REQUEST_TIMEOUT = 30
+
+
+class ExportError(RuntimeError):
+    pass
+
 
 class RequestError(RuntimeError):
     def __init__(self, name: str, request: dict, response: dict):
@@ -29,7 +39,7 @@ class RequestError(RuntimeError):
             self.code: typing.Optional[int] = int(response["Code"])
         except (KeyError, ValueError):
             self.code = None
-        self.description = response.get("Description")
+        self.description = response.get("Desc", response.get("Description"))
         super().__init__(f"{name!r}: request {request} failed: {self.description} (code {self.code})")
 
 
@@ -40,6 +50,8 @@ class DieboldNixdorfUSBTSE(TSEHandler):
         self.background_task: typing.Optional[asyncio.Task] = None
         self.request_id = 0
         self.pending_requests: dict[int, asyncio.Future[dict]] = {}
+        # events of the running export, None entries signal a lost connection
+        self._export_events: typing.Optional[asyncio.Queue[typing.Optional[dict]]] = None
         self.password: str = config.password
         self.serial_number: str = config.serial_number
         self._stop = asyncio.Event()  # set this to request all tasks to stop
@@ -126,6 +138,9 @@ class DieboldNixdorfUSBTSE(TSEHandler):
     async def request(self, command: str, *, timeout: float = 5, **kwargs) -> dict:
         assert self._ws is not None
 
+        if self._export_events is not None:
+            timeout = max(timeout, EXPORT_REQUEST_TIMEOUT)
+
         request_id = self.request_id
         self.request_id += 1
 
@@ -134,9 +149,9 @@ class DieboldNixdorfUSBTSE(TSEHandler):
 
         LOGGER.info(f"{self}: >> {request}")
 
-        await self._ws.send_str(f"\x02{json.dumps(request)}\x03\n")
         future: asyncio.Future[dict] = asyncio.Future()
         self.pending_requests[request_id] = future
+        await self._ws.send_str(f"\x02{json.dumps(request)}\x03\n")
         try:
             response = await asyncio.wait_for(future, timeout=timeout)
             LOGGER.info(f"{self}: << {response}")
@@ -159,9 +174,16 @@ class DieboldNixdorfUSBTSE(TSEHandler):
     async def receive_loop(self) -> None:
         """
         Receives and processes websocket messages.
-        Messages that we receive from the websocket are expected to be responses to requests
-        that we sent through the request() method.
+        Messages that we receive from the websocket are either responses to requests
+        that we sent through the request() method or events sent by the TSE web service.
         """
+        try:
+            await self._receive_messages()
+        finally:
+            if self._export_events is not None:
+                self._export_events.put_nowait(None)
+
+    async def _receive_messages(self) -> None:
         assert self._ws is not None
 
         msg_queue = asyncio.Queue[typing.Optional[aiohttp.WSMessage]]()
@@ -202,15 +224,79 @@ class DieboldNixdorfUSBTSE(TSEHandler):
             if not isinstance(data, dict):
                 LOGGER.error(f"{self}: JSON data is not a dict: {data!r}")
                 continue
-            message_id = data.pop("PingPong")
+            if "Event" in data:
+                self._handle_event(data)
+                continue
+            message_id = data.pop("PingPong", None)
             if not isinstance(message_id, int):
                 LOGGER.error(f"{self}: JSON data has no int PingPong field: {msg!r}")
                 continue
-            future = self.pending_requests.pop(message_id)
-            if future is None:
+            future = self.pending_requests.pop(message_id, None)
+            if future is None or future.done():
                 LOGGER.error(f"{self}: Response does not match any pending request: {msg!r}")
                 continue
             future.set_result(data)
+
+    def _handle_event(self, event: dict):
+        if event["Event"] in ("ExportStart", "ExportProgress", "ExportEnd"):
+            if self._export_events is not None:
+                self._export_events.put_nowait(event)
+            return
+        LOGGER.info(f"{self}: event {event}")
+
+    # pylint: disable-next=invalid-overridden-method  # async generators are declared as plain methods
+    async def export(self, offset: int) -> AsyncGenerator[bytes, None]:
+        if self._export_events is not None:
+            raise ExportError("an export is already running on this TSE")
+
+        # must exist before the request is sent, events may follow the response immediately
+        events: asyncio.Queue[typing.Optional[dict]] = asyncio.Queue()
+        self._export_events = events
+        export_id: typing.Optional[int] = None
+        finished = False
+        try:
+            params: dict[str, typing.Any] = {"Type": "All"}
+            if offset > 0:
+                params["Offset"] = offset
+            export_id = (await self.request("Export", **params))["ExportID"]
+
+            n_received = 0
+            while True:
+                try:
+                    event = await asyncio.wait_for(events.get(), timeout=EXPORT_EVENT_TIMEOUT)
+                except asyncio.TimeoutError:
+                    raise ExportError("timeout while waiting for the TSE to send export data") from None
+                if event is None:
+                    raise ExportError("lost connection to the TSE during the export")
+                if event.get("ExportID") != export_id:
+                    continue
+
+                if event["Event"] == "ExportProgress" and "Data64" in event:
+                    data = base64.b64decode(event["Data64"], validate=True)
+                    n_received += len(data)
+                    yield data
+                elif event["Event"] == "ExportEnd":
+                    finished = True
+                    if event.get("Status") != "ok":
+                        raise ExportError(
+                            f"TSE export failed: {event.get('Desc', event.get('Status'))} (code {event.get('Code')})"
+                        )
+                    # older web services ignore the offset and send everything, they do not echo it back
+                    if offset > 0 and event.get("Offset") != offset:
+                        raise ExportError(
+                            "the TSE web service does not support incremental exports (requires version 1.17), "
+                            "request a full synchronization instead"
+                        )
+                    if event.get("Progress") != n_received:
+                        raise ExportError(
+                            f"incomplete TSE export, received {n_received} of {event.get('Progress')} bytes"
+                        )
+                    return
+        finally:
+            self._export_events = None
+            if export_id is not None and not finished and not self._stop.is_set():
+                with contextlib.suppress(Exception):
+                    await self.request("ExportAbort", ExportID=export_id)
 
     async def register_client_id(self, client_id: str):
         await self.request_with_password("RegisterClientID", ClientID=client_id)

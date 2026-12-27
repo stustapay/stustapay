@@ -11,7 +11,7 @@ import {
   ExportDsfinvkApiArg,
   ExportAo146AApiArg,
 } from "./generated/api";
-import { convertEntityAdaptorSelectors, blobResponseHandler, blobUrlResponseHandler } from "./utils";
+import { convertEntityAdaptorSelectors, blobUrlResponseHandler } from "./utils";
 
 export * from "./generated/api";
 
@@ -66,7 +66,7 @@ export const api = generatedApi.enhanceEndpoints({
       query: (queryArg: ExportDsfinvkApiArg) => ({
         url: `/tree/events/${queryArg.nodeId}/export-dsfinvk`,
         method: "POST",
-        responseHandler: blobResponseHandler,
+        responseHandler: blobUrlResponseHandler,
       }),
       invalidatesTags: [],
     },
@@ -75,7 +75,7 @@ export const api = generatedApi.enhanceEndpoints({
         url: `/tree/events/${queryArg.nodeId}/export-ao146a`,
         method: "POST",
         body: queryArg.ao146AExportPayload,
-        responseHandler: blobResponseHandler,
+        responseHandler: blobUrlResponseHandler,
       }),
       invalidatesTags: [],
     },

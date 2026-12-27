@@ -1403,6 +1403,36 @@ export const zTransferRegisterPayload = z.object({
 });
 
 /**
+ * TseExportStatus
+ */
+export const zTseExportStatus = z.enum(["pending", "running", "done", "failed"]);
+
+/**
+ * TseExport
+ */
+export const zTseExport = z.object({
+  id: z.int(),
+  tse_id: z.int(),
+  status: zTseExportStatus,
+  requested_at: z.iso.datetime(),
+  is_full: z.boolean(),
+  started_at: z.iso.datetime().nullable(),
+  finished_at: z.iso.datetime().nullable(),
+  n_bytes: z.int(),
+  error_message: z.string().nullable(),
+});
+
+/**
+ * TseExportState
+ */
+export const zTseExportState = z.object({
+  latest_export: zTseExport.nullable(),
+  synced_until: z.iso.datetime().nullable(),
+  stored_bytes: z.int(),
+  needs_sync: z.boolean(),
+});
+
+/**
  * TseStatus
  */
 export const zTseStatus = z.enum(["new", "active", "disabled", "failed"]);
@@ -3137,6 +3167,17 @@ export const zCreateTseQuery = z.object({
  */
 export const zCreateTseResponse = zTse;
 
+export const zListUnsyncedTsesQuery = z.object({
+  node_id: z.int(),
+});
+
+/**
+ * Response List Unsynced Tses Tses Unsynced Get
+ *
+ * Successful Response
+ */
+export const zListUnsyncedTsesResponse = z.array(zTse);
+
 export const zUpdateTseBody = zUpdateTse;
 
 export const zUpdateTsePath = z.object({
@@ -3151,6 +3192,54 @@ export const zUpdateTseQuery = z.object({
  * Successful Response
  */
 export const zUpdateTseResponse = zTse;
+
+export const zCancelTseExportPath = z.object({
+  tse_id: z.int(),
+});
+
+export const zCancelTseExportQuery = z.object({
+  node_id: z.int(),
+});
+
+/**
+ * Successful Response
+ */
+export const zCancelTseExportResponse = zTseExportState;
+
+export const zGetTseExportStatePath = z.object({
+  tse_id: z.int(),
+});
+
+export const zGetTseExportStateQuery = z.object({
+  node_id: z.int(),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetTseExportStateResponse = zTseExportState;
+
+export const zRequestTseExportPath = z.object({
+  tse_id: z.int(),
+});
+
+export const zRequestTseExportQuery = z.object({
+  node_id: z.int(),
+  is_full: z.boolean().optional().default(false),
+});
+
+/**
+ * Successful Response
+ */
+export const zRequestTseExportResponse = zTseExportState;
+
+export const zDownloadTseExportPath = z.object({
+  tse_id: z.int(),
+});
+
+export const zDownloadTseExportQuery = z.object({
+  node_id: z.int(),
+});
 
 export const zListPayoutRunsQuery = z.object({
   node_id: z.int(),
