@@ -120,7 +120,7 @@
           typst
           ruff
           pylint
-          mypy
+          ty
         ];
         shellHook = ''
           export LD_LIBRARY_PATH="${pkgs.lib.makeLibraryPath buildInputs}:$LD_LIBRARY_PATH"

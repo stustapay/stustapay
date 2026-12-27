@@ -140,7 +140,7 @@ class TseSwitchover:
         self.nc = nc
         self.tse_to_disable = tse
         self.disable = disable
-        self.db_pool: asyncpg.Pool = None
+        self.db_pool: asyncpg.Pool = None  # ty: ignore[invalid-assignment]
         # contains event objects for each object that is waiting for new events.
 
     async def run(self) -> None:

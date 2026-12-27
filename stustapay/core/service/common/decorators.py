@@ -49,7 +49,7 @@ def _add_arg_to_signature(original_func, new_func, name: str):
     sig = signature(original_func)
     new_parameters = tuple(sig.parameters.values()) + (Parameter(name, kind=Parameter.KEYWORD_ONLY, annotation=Node),)
     sig = sig.replace(parameters=new_parameters)
-    new_func.__signature__ = sig  # type: ignore
+    new_func.__signature__ = sig
 
 
 def requires_node(
@@ -152,8 +152,8 @@ def requires_user(
                 user_event_privileges, user_node_privileges = await fetch_user_privileges_at_node(
                     conn, user_id=user.id, event_node_id=node.event_node_id, node_id=node.id
                 )
-                user.event_privileges = user_event_privileges
-                user.node_privileges = user_node_privileges
+                user.event_privileges = list(user_event_privileges)
+                user.node_privileges = list(user_node_privileges)
 
                 if event_privileges:
                     if not any(p in user.event_privileges for p in event_privileges):
@@ -330,8 +330,8 @@ def requires_terminal(
                     event_node_id=event_node.id,
                     node_id=till_node_id,
                 )
-                logged_in_user.event_privileges = user_event_privileges
-                logged_in_user.node_privileges = user_node_privileges
+                logged_in_user.event_privileges = list(user_event_privileges)
+                logged_in_user.node_privileges = list(user_node_privileges)
 
                 def check_privileges(required_privs, user_privs, priv_type: str):
                     if required_privs is not None:

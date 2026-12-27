@@ -81,6 +81,7 @@ async def order_with_bon(
         ),
     )
 
+    assert product1.price is not None and product2.price is not None
     line_items = [
         NewLineItem(
             quantity=1,

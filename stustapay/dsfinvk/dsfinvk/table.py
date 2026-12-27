@@ -12,7 +12,7 @@ from .fields import Field
 class BaseTableMeta(type):
     @classmethod
     @no_type_check
-    def __prepare__(self, name, bases):
+    def __prepare__(self, name, bases):  # ty: ignore[incompatible-method-override]
         del name  # make pylint happy
         del bases
         return collections.OrderedDict()

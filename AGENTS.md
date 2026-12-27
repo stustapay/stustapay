@@ -10,7 +10,7 @@
 
 ## Build, Test, and Development Commands
 - `make test` — runs `pytest` with doctests and coverage against `stustapay`.
-- `make lint` — runs `ruff`, `pylint`, and `mypy` checks; use `make ruff-fix` for autofixes.
+- `make lint` — runs `ruff`, `pylint`, and `ty` checks; use `make ruff-fix` for autofixes.
 - `make format` / `make check-format` — format with Ruff or verify formatting.
 - `uv run stustapay -c config.yaml administration-api` — example service entrypoint; adjust command for `customerportal-api` or `terminalserver-api`.
 - `npx nx serve customerportal` or `npx nx serve administration` in the `web` subfolder starts the dev loop for the frontend

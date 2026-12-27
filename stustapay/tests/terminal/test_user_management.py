@@ -355,6 +355,7 @@ async def test_terminal_config_includes_assignable_roles_for_correct_node(
     assert login_res.active_role_id == terminal_login_role.id
 
     config = await terminal_service.get_terminal_config(token=terminal_token)
+    assert config is not None
     assignable_by_node = {group.node_id: {role.id for role in group.roles} for group in config.available_roles_by_node}
     assert subnode.id in assignable_by_node
     assert supervised_role.id in assignable_by_node[subnode.id]

@@ -25,7 +25,7 @@ jobs:
       - name: Analysing the code with pylint
         run: make pylint
 
-  mypy:
+  ty:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,8 +39,8 @@ jobs:
           enable-cache: true
       - name: Install the project
         run: uv sync --locked --all-extras --dev
-      - name: Analysing the code with mypy
-        run: make mypy
+      - name: Analysing the code with ty
+        run: make ty
 
   ruff:
     runs-on: ubuntu-latest

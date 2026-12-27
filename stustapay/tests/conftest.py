@@ -270,6 +270,7 @@ async def create_random_ticket_voucher(
     event_node: Node,
 ) -> CreateRandomTicketVoucher:
     async def func() -> TicketVoucher:
+        assert event_node.event_node_id is not None
         token = secrets.token_hex(20)
         reference = secrets.token_hex(20)
 

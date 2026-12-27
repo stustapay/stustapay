@@ -882,8 +882,8 @@ class TerminalService(Service[Config]):
         if mapping is None:
             return False
         deleted = await conn.fetchrow(
-            "delete from terminal_mdm_device_mapping where id = $1 returning id",
-            mapping.id,
+            "delete from terminal_mdm_device_mapping where terminal_id = $1 returning terminal_id",
+            mapping.terminal_id,
         )
         return deleted is not None
 
@@ -942,7 +942,8 @@ class TerminalService(Service[Config]):
             "    updated_at = now() "
             "where id = $1 "
             "returning *",
-            mapping.id,
+            # FIXME: dead code, the table has neither an `id` nor the `last_push_*` columns
+            mapping.id,  # ty: ignore[missing-attribute]
             status,
             error_message,
         )

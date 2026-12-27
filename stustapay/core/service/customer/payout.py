@@ -152,11 +152,11 @@ def dump_payout_run_as_sepa_xml(
             "description": sepa_config.description.format(user_tag_uid=format_user_tag_uid(customer.user_tag_uid)),
         }
 
-        if not re.match(r"^[a-zA-Z0-9 \-.,:()/?'+]*$", payment["description"]):  # type: ignore
+        if not re.match(r"^[a-zA-Z0-9 \-.,:()/?'+]*$", payment["description"]):
             raise ValueError(
                 f"Description contains invalid characters: {payment['description']}, id: {customer.customer_account_id}"
             )
-        if payment["amount"] <= 0:  # type: ignore
+        if payment["amount"] <= 0:
             raise ValueError(f"Amount must be greater than 0: {payment['amount']}, id: {customer.customer_account_id}")
 
         sepa.add_payment(payment)
