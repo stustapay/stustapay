@@ -811,6 +811,27 @@ export const translations = {
     processDataEncoding: "Data Encoding",
     certificateDate: "Certificate Date",
     firstOperation: "First Operation",
+    export: {
+      title: "TAR Export",
+      description:
+        "The signed data stored on the TSE. A synchronization copies it into StuStaPay, downloads are served from this copy. It contains everything on the device, including data of earlier events if this TSE has been used before.",
+      syncedUntil: "Contains all data up to {{date}} ({{size}})",
+      neverSynced: "This TSE has never been synchronized.",
+      needsSync: "There may be data on the TSE which is not part of the stored export yet.",
+      pending:
+        "Waiting for the signature processor to reach the TSE. A TSE which was added after its last start is only reached after restarting it.",
+      running: "Synchronizing, {{size}} received so far.",
+      failed: "The last synchronization failed: {{error}}",
+      sync: "Sync now",
+      fullSync: "Full sync",
+      fullSyncDescription:
+        "If synchronizing keeps failing, a full synchronization reads the complete TSE again. Downloads will then only contain what is on the TSE at that time.",
+      download: "Download",
+      loadError: "Error while loading the export state",
+      syncError: "Error while requesting the synchronization",
+      cancelError: "Error while cancelling the synchronization",
+      downloadError: "Error while downloading the export",
+    },
   },
   payoutRun: {
     id: "ID",
