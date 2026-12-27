@@ -3770,6 +3770,69 @@ export type Tse = {
 };
 
 /**
+ * TseExport
+ */
+export type TseExport = {
+  /**
+   * Id
+   */
+  id: number;
+  /**
+   * Tse Id
+   */
+  tse_id: number;
+  status: TseExportStatus;
+  /**
+   * Requested At
+   */
+  requested_at: string;
+  /**
+   * Is Full
+   */
+  is_full: boolean;
+  /**
+   * Started At
+   */
+  started_at: string | null;
+  /**
+   * Finished At
+   */
+  finished_at: string | null;
+  /**
+   * N Bytes
+   */
+  n_bytes: number;
+  /**
+   * Error Message
+   */
+  error_message: string | null;
+};
+
+/**
+ * TseExportState
+ */
+export type TseExportState = {
+  latest_export: TseExport | null;
+  /**
+   * Synced Until
+   */
+  synced_until: string | null;
+  /**
+   * Stored Bytes
+   */
+  stored_bytes: number;
+  /**
+   * Needs Sync
+   */
+  needs_sync: boolean;
+};
+
+/**
+ * TseExportStatus
+ */
+export type TseExportStatus = "pending" | "running" | "done" | "failed";
+
+/**
  * TseStatus
  */
 export type TseStatus = "new" | "active" | "disabled" | "failed";
@@ -8771,6 +8834,164 @@ export type UpdateTseResponses = {
 };
 
 export type UpdateTseResponse = UpdateTseResponses[keyof UpdateTseResponses];
+
+export type CancelTseExportData = {
+  body?: never;
+  path: {
+    /**
+     * Tse Id
+     */
+    tse_id: number;
+  };
+  query: {
+    /**
+     * Node Id
+     */
+    node_id: number;
+  };
+  url: "/tses/{tse_id}/export";
+};
+
+export type CancelTseExportErrors = {
+  /**
+   * Not found
+   */
+  404: unknown;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type CancelTseExportError = CancelTseExportErrors[keyof CancelTseExportErrors];
+
+export type CancelTseExportResponses = {
+  /**
+   * Successful Response
+   */
+  200: TseExportState;
+};
+
+export type CancelTseExportResponse = CancelTseExportResponses[keyof CancelTseExportResponses];
+
+export type GetTseExportStateData = {
+  body?: never;
+  path: {
+    /**
+     * Tse Id
+     */
+    tse_id: number;
+  };
+  query: {
+    /**
+     * Node Id
+     */
+    node_id: number;
+  };
+  url: "/tses/{tse_id}/export";
+};
+
+export type GetTseExportStateErrors = {
+  /**
+   * Not found
+   */
+  404: unknown;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetTseExportStateError = GetTseExportStateErrors[keyof GetTseExportStateErrors];
+
+export type GetTseExportStateResponses = {
+  /**
+   * Successful Response
+   */
+  200: TseExportState;
+};
+
+export type GetTseExportStateResponse = GetTseExportStateResponses[keyof GetTseExportStateResponses];
+
+export type RequestTseExportData = {
+  body?: never;
+  path: {
+    /**
+     * Tse Id
+     */
+    tse_id: number;
+  };
+  query: {
+    /**
+     * Node Id
+     */
+    node_id: number;
+    /**
+     * Is Full
+     */
+    is_full?: boolean;
+  };
+  url: "/tses/{tse_id}/export";
+};
+
+export type RequestTseExportErrors = {
+  /**
+   * Not found
+   */
+  404: unknown;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type RequestTseExportError = RequestTseExportErrors[keyof RequestTseExportErrors];
+
+export type RequestTseExportResponses = {
+  /**
+   * Successful Response
+   */
+  200: TseExportState;
+};
+
+export type RequestTseExportResponse = RequestTseExportResponses[keyof RequestTseExportResponses];
+
+export type DownloadTseExportData = {
+  body?: never;
+  path: {
+    /**
+     * Tse Id
+     */
+    tse_id: number;
+  };
+  query: {
+    /**
+     * Node Id
+     */
+    node_id: number;
+  };
+  url: "/tses/{tse_id}/export/download";
+};
+
+export type DownloadTseExportErrors = {
+  /**
+   * Not found
+   */
+  404: unknown;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type DownloadTseExportError = DownloadTseExportErrors[keyof DownloadTseExportErrors];
+
+export type DownloadTseExportResponses = {
+  /**
+   * Successful Response
+   */
+  200: unknown;
+};
 
 export type ListPayoutRunsData = {
   body?: never;

@@ -55,6 +55,8 @@ class AuditType(StrEnum):
     ticket_deleted = auto()
     tse_created = auto()
     tse_updated = auto()
+    tse_export_requested = auto()
+    tse_export_cancelled = auto()
     user_created = auto()
     user_updated = auto()
     user_password_changed = auto()
