@@ -20,7 +20,7 @@ dependencies = [
     # include_router introduced in fastapi 0.137 (changes all generated client function names)
     "fastapi<0.137.0",
     "bcrypt==4.0.1",
-    "passlib[bcrypt]==1.7.4",
+    "passlib[bcrypt]==1.9.6",
     "PyYAML==6.0.5",
     "python-jose[cryptography]==3.5.0",
     "aiohttp==3.14.5",
