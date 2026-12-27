@@ -63,6 +63,11 @@ Source = "https://github.com/stustapay/stustapay"
 namespaces = false
 exclude = ["stustapay.tests*", "tests*"]
 
+[tool.setuptools.package-data]
+"stustapay.core" = ["schema/db/*.sql", "schema/db_code/*.sql"]
+"stustapay.reports" = ["assets/*"]
+"stustapay.dsfinvk" = ["assets/*", "dsfinvk/LICENSE", "dsfinvk/README.rst"]
+
 [tool.sftkit]
 db_code_dir = "stustapay/core/schema/db_code"
 db_migrations_dir = "stustapay/core/schema/db"
