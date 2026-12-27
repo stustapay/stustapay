@@ -3,12 +3,12 @@ import path from "node:path";
 import { nxE2EPreset } from "@nx/playwright/preset";
 import { defineConfig, devices } from "@playwright/test";
 
-const workspaceRoot = path.resolve(__dirname, "../..");
+const workspaceRoot = path.resolve(import.meta.dirname, "../..");
 const repoRoot = path.resolve(workspaceRoot, "..");
 const baseURL = process.env["BASE_URL"] ?? "http://localhost:4300";
 
 export default defineConfig({
-  ...nxE2EPreset(__filename, { testDir: "./src" }),
+  ...nxE2EPreset(import.meta.filename, { testDir: "./src" }),
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
