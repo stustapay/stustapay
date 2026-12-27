@@ -5227,7 +5227,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NormalizedList_UserTagDetail__int_"
+                  "$ref": "#/components/schemas/NormalizedList_UserTagDetail_int_"
                 }
               }
             }
@@ -12383,7 +12383,7 @@
         ],
         "title": "NodeSeenByUser"
       },
-      "NormalizedList_UserTagDetail__int_": {
+      "NormalizedList_UserTagDetail_int_": {
         "properties": {
           "ids": {
             "items": {
@@ -16853,6 +16853,13 @@
           "type": {
             "type": "string",
             "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
           }
         },
         "type": "object",
