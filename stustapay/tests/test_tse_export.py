@@ -11,6 +11,7 @@ import uvicorn
 from stustapay.tse.diebold_nixdorf_usb.config import DieboldNixdorfUSBTSEConfig
 from stustapay.tse.diebold_nixdorf_usb.handler import DieboldNixdorfUSBTSE, ExportError
 from stustapay.tse.diebold_nixdorf_usb.simulator import WebsocketInterface
+from stustapay.tse.export import TarContentTracker
 from stustapay.tse.handler import TSESignatureRequest
 
 PASSWORD = "12345"
@@ -104,6 +105,29 @@ async def test_handler_rejects_web_service_without_incremental_export(
 
     with pytest.raises(ExportError, match="1.17"):
         await _export(handler, 512)
+
+
+@pytest.mark.parametrize("chunk_size", [1, 511, 512, 700, 100_000])
+def test_tar_content_tracker(chunk_size: int):
+    archive = io.BytesIO()
+    with tarfile.open(fileobj=archive, mode="w") as tar:
+        # empty blocks within an entry are not the footer
+        for i, size in enumerate((0, 1, 512, 3000)):
+            entry = tarfile.TarInfo(f"entry-{i}")
+            entry.size = size
+            tar.addfile(entry, io.BytesIO(bytes(size)))
+        content_size = tar.offset
+    data = archive.getvalue()
+
+    tracker = TarContentTracker()
+    for start in range(0, len(data), chunk_size):
+        assert not tracker.is_complete() or start >= content_size + 1024
+        tracker.feed(data[start : start + chunk_size])
+    assert tracker.is_complete()
+    assert tracker.content_size == content_size
+
+    with pytest.raises(RuntimeError, match="after the end"):
+        tracker.feed(b"x" * 512)
 
 
 async def test_requests_tolerate_slow_answers_during_export(

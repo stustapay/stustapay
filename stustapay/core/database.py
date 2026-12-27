@@ -16,7 +16,7 @@ from .schema import DB_CODE_PATH, MIGRATION_PATH
 
 logger = logging.getLogger(__name__)
 
-CURRENT_REVISION = "7ecb5a30"
+CURRENT_REVISION = "5b785690"
 DB_FUNCTION_BLACKLIST = [
     "get_default_till_dsfinvk_brand",
     "get_default_till_dsfinvk_model",
@@ -100,6 +100,7 @@ async def _apply_restore_config(conn: Connection, restore_config: DatabaseRestor
     )
     await conn.execute("truncate till_tse_history")
     await conn.execute("update till set tse_id = null")
+    await conn.execute("truncate tse_export_chunk, tse_export")
     await conn.execute("delete from tse")
     for event_node in event_nodes:
         node = await fetch_node(conn=conn, node_id=event_node["id"])

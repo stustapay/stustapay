@@ -70,6 +70,11 @@ alter table tse_signature add constraint tse_end_set
 alter table tse_signature add constraint tse_signature_set
     check ((tse_signature is not null) = (signature_status = 'done'));
 
+alter table tse_export add constraint status_valid
+    check (status in ('pending', 'running', 'done', 'failed'));
+alter table tse_export add constraint content_end_set
+    check ((content_end is not null) = (status = 'done'));
+
 alter table customer_info add constraint donation_positive check (donation >= 0);
 
 create or replace function check_button_references_max_one_non_fixed_price_product(

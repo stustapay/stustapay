@@ -514,3 +514,27 @@ create view mail_with_attachments as
         ) a on m.id = a.mail_id
     order by
         scheduled_send_date;
+
+create view tse_sync_state as
+    select
+        t.id                                               as tse_id,
+        -- everything signed before this point in time is part of the stored export
+        latest.started_at                                  as synced_until,
+        coalesce(latest.start_offset + latest.n_bytes, 0)  as stored_bytes,
+        coalesce(latest.content_end, 0)                    as next_offset,
+        -- there may be data on the TSE which is not part of the stored export,
+        -- failed signatures count as well since the TSE may have completed them after our timeout
+        latest.started_at is null or exists(
+            select 1
+            from tse_signature s
+            where s.tse_id = t.id and s.signature_status in ('done', 'failure') and s.last_update > latest.started_at
+        )                                                  as needs_sync
+    from
+        tse t
+        left join lateral (
+            select e.started_at, e.start_offset, e.n_bytes, e.content_end
+            from tse_export e
+            where e.tse_id = t.id and e.status = 'done'
+            order by e.id desc
+            limit 1
+        ) latest on true;
