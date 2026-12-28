@@ -7,3 +7,4 @@ export * from "./useCurrentUserHasPrivilege";
 export * from "./useCurrentNodeAllowsObject";
 export * from "./useCurrentUserHasPrivilegeAtNode";
 export * from "./usePrivilegeTranslations";
+export * from "./useAutoRefresh";

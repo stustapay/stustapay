@@ -103,9 +103,13 @@ class TillService(Service[Config]):
     async def list_tills(self, *, node: Node, conn: Connection) -> list[Till]:
         return await conn.fetch_many(
             Till,
-            "select t.* from till_with_cash_register t join node n on t.node_id = n.id "
-            "where (t.node_id = any($1) or $2 = any(n.parent_ids)) and not t.is_virtual "
-            "order by t.name",
+            """
+            select t.*
+            from till_with_status t
+            join node n on t.node_id = n.id
+            where (t.node_id = any($1) or $2 = any(n.parent_ids)) and not t.is_virtual
+            order by t.name
+            """,
             node.ids_to_event_node,
             node.id,
         )

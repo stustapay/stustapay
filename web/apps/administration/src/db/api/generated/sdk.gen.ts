@@ -240,6 +240,9 @@ import type {
   GetTreeForCurrentUserData,
   GetTreeForCurrentUserErrors,
   GetTreeForCurrentUserResponses,
+  GetTseMonitorData,
+  GetTseMonitorErrors,
+  GetTseMonitorResponses,
   GetUserTagDetailData,
   GetUserTagDetailErrors,
   GetUserTagDetailResponses,
@@ -1763,6 +1766,18 @@ export const createTse = <ThrowOnError extends boolean = false>(
       "Content-Type": "application/json",
       ...options.headers,
     },
+  });
+
+/**
+ * Get Tse Monitor
+ */
+export const getTseMonitor = <ThrowOnError extends boolean = false>(
+  options: Options<GetTseMonitorData, ThrowOnError>
+): RequestResult<GetTseMonitorResponses, GetTseMonitorErrors, ThrowOnError> =>
+  (options.client ?? client).get<GetTseMonitorResponses, GetTseMonitorErrors, ThrowOnError>({
+    security: [{ scheme: "bearer", type: "http" }],
+    url: "/tses/monitor",
+    ...options,
   });
 
 /**

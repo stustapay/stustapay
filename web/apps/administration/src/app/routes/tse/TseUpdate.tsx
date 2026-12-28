@@ -34,7 +34,7 @@ export const TseUpdate: React.FC = () => {
   }
 
   if (isError) {
-    return <Navigate to={TseRoutes.list()} />;
+    return <Navigate to={TseRoutes.action("list")} />;
   }
 
   return (

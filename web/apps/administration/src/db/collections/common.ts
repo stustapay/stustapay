@@ -1,3 +1,4 @@
+import type { InvalidateOptions } from "@tanstack/query-core";
 import * as React from "react";
 
 import type { PaginatedListOrder, PaginatedListTransaction } from "../api/generated";
@@ -26,8 +27,8 @@ export const setCreatedItem = (transaction: { metadata: Record<string, unknown> 
 
 export const getCreatedItem = (transaction: { metadata: Record<string, unknown> }) => transaction.metadata.createdItem;
 
-export const refetchNodeCollection = (nodeId: number, resource: string) =>
-  queryClient.invalidateQueries({ queryKey: ["nodes", nodeId, resource] });
+export const refetchNodeCollection = (nodeId: number, resource: string, options?: InvalidateOptions) =>
+  queryClient.invalidateQueries({ queryKey: ["nodes", nodeId, resource] }, options);
 
 export const refetchTillTerminalCollections = (nodeId: number) =>
   Promise.all([refetchNodeCollection(nodeId, "tills"), refetchNodeCollection(nodeId, "terminals")]);

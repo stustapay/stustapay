@@ -27,7 +27,7 @@ export const TseCreate: React.FC = () => {
   return (
     <CreateLayoutV2
       title={t("tse.create")}
-      successRoute={TseRoutes.list()}
+      successRoute={TseRoutes.action("list")}
       initialValues={initialValues}
       validationSchema={NewTseSchema}
       onSubmit={(tse) =>

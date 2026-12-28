@@ -377,7 +377,8 @@ class TSEWrapper:
             from ordr
             join till on ordr.till_id = till.id
             join node on till.node_id = node.id
-            join event e on node.event_id = e.id
+            join node event_node on node.event_node_id = event_node.id
+            join event e on event_node.event_id = e.id
             where ordr.id = $1
             """,
             order_id,

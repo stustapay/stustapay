@@ -3510,6 +3510,34 @@ export type Till = {
    * Tse Serial
    */
   tse_serial?: string | null;
+  /**
+   * Terminal Name
+   */
+  terminal_name?: string | null;
+  /**
+   * Terminal Node Id
+   */
+  terminal_node_id?: number | null;
+  /**
+   * Terminal Last Seen
+   */
+  terminal_last_seen?: string | null;
+  /**
+   * Active User Id
+   */
+  active_user_id?: number | null;
+  /**
+   * Active User Login
+   */
+  active_user_login?: string | null;
+  /**
+   * Active User Display Name
+   */
+  active_user_display_name?: string | null;
+  /**
+   * Active User Node Id
+   */
+  active_user_node_id?: number | null;
 };
 
 /**
@@ -3768,6 +3796,119 @@ export type Tse = {
    */
   certificate_date: string | null;
 };
+
+/**
+ * TseHealth
+ */
+export type TseHealth = {
+  /**
+   * Tse Id
+   */
+  tse_id: number;
+  /**
+   * Tse Name
+   */
+  tse_name: string;
+  status: TseStatus;
+  /**
+   * Unsigned Count
+   */
+  unsigned_count: number;
+  /**
+   * Oldest Unsigned At
+   */
+  oldest_unsigned_at: string | null;
+  /**
+   * Failures Last Hour
+   */
+  failures_last_hour: number;
+  /**
+   * Avg Duration Last Hour
+   */
+  avg_duration_last_hour: number | null;
+  /**
+   * Last Success At
+   */
+  last_success_at: string | null;
+};
+
+/**
+ * TseMonitor
+ */
+export type TseMonitor = {
+  /**
+   * Tses
+   */
+  tses: Array<TseHealth>;
+  /**
+   * Unassigned Count
+   */
+  unassigned_count: number;
+  /**
+   * Oldest Unassigned At
+   */
+  oldest_unassigned_at: string | null;
+  /**
+   * Signatures
+   */
+  signatures: Array<TseSignatureEntry>;
+};
+
+/**
+ * TseSignatureEntry
+ */
+export type TseSignatureEntry = {
+  /**
+   * Order Id
+   */
+  order_id: number;
+  /**
+   * Created
+   */
+  created: string;
+  status: TseSignatureStatus;
+  /**
+   * Till Id
+   */
+  till_id: number;
+  /**
+   * Till Name
+   */
+  till_name: string;
+  /**
+   * Till Node Id
+   */
+  till_node_id: number;
+  /**
+   * Till Is Virtual
+   */
+  till_is_virtual: boolean;
+  /**
+   * Tse Id
+   */
+  tse_id: number | null;
+  /**
+   * Tse Name
+   */
+  tse_name: string | null;
+  /**
+   * Tse Transaction
+   */
+  tse_transaction: string | null;
+  /**
+   * Duration
+   */
+  duration: number | null;
+  /**
+   * Error Message
+   */
+  error_message: string | null;
+};
+
+/**
+ * TseSignatureStatus
+ */
+export type TseSignatureStatus = "new" | "pending" | "done" | "failure";
 
 /**
  * TseStatus
@@ -8732,6 +8873,48 @@ export type CreateTseResponses = {
 };
 
 export type CreateTseResponse = CreateTseResponses[keyof CreateTseResponses];
+
+export type GetTseMonitorData = {
+  body?: never;
+  path?: never;
+  query: {
+    /**
+     * Node Id
+     */
+    node_id: number;
+    /**
+     * Tse Id
+     */
+    tse_id?: number | null;
+    /**
+     * Failures Only
+     */
+    failures_only?: boolean;
+  };
+  url: "/tses/monitor";
+};
+
+export type GetTseMonitorErrors = {
+  /**
+   * Not found
+   */
+  404: unknown;
+  /**
+   * Validation Error
+   */
+  422: HttpValidationError;
+};
+
+export type GetTseMonitorError = GetTseMonitorErrors[keyof GetTseMonitorErrors];
+
+export type GetTseMonitorResponses = {
+  /**
+   * Successful Response
+   */
+  200: TseMonitor;
+};
+
+export type GetTseMonitorResponse = GetTseMonitorResponses[keyof GetTseMonitorResponses];
 
 export type UpdateTseData = {
   body: UpdateTse;

@@ -6,7 +6,9 @@ import { Link as RouterLink } from "react-router-dom";
 import { UserRoutes } from "@/app/routes";
 import { User } from "@/db/api/generated";
 
-export const userValueGetter = (user: User | undefined | null) => {
+type DisplayableUser = Pick<User, "id" | "login" | "display_name" | "node_id">;
+
+export const userValueGetter = (user: DisplayableUser | undefined | null) => {
   if (user?.login == null) {
     return "";
   }
@@ -15,7 +17,7 @@ export const userValueGetter = (user: User | undefined | null) => {
 };
 
 export const UserCell: React.FC<{
-  user: User | undefined | null;
+  user: DisplayableUser | undefined | null;
   nodeId?: number;
 }> = ({ user, nodeId }) => {
   if (user?.id == null || user.login == null) {

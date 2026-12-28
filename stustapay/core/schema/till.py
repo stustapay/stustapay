@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional
 
 from pydantic import BaseModel, computed_field
@@ -67,6 +68,15 @@ class Till(NewTill):
 
     tse_id: Optional[int] = None
     tse_serial: Optional[str] = None
+
+    # only set when listing tills
+    terminal_name: Optional[str] = None
+    terminal_node_id: Optional[int] = None
+    terminal_last_seen: Optional[datetime] = None
+    active_user_id: Optional[int] = None
+    active_user_login: Optional[str] = None
+    active_user_display_name: Optional[str] = None
+    active_user_node_id: Optional[int] = None
 
 
 class NewCashRegister(BaseModel):

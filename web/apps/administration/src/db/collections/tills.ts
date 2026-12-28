@@ -1,5 +1,6 @@
 import { queryCollectionOptions } from "@tanstack/query-db-collection";
 import { createCollection } from "@tanstack/react-db";
+import { toast } from "react-toastify";
 
 import { createTill, deleteTill, listTills, updateTill } from "../api/generated";
 import { client } from "../api/generated/client.gen";
@@ -17,8 +18,14 @@ const createTillCollection = (nodeId: number) => {
       getKey: (item) => item.id,
       schema: zTill,
       queryFn: async () => {
-        const response = await listTills({ query: { node_id: nodeId }, client: client });
-        return response.data ?? [];
+        // The till list polls. A failed refresh has to throw, as returning no rows would empty the list.
+        try {
+          const response = await listTills({ query: { node_id: nodeId }, client: client, throwOnError: true });
+          return response.data;
+        } catch (error) {
+          toast.error("Could not refresh the tills, the data shown may be outdated.", { toastId: "tills-refresh" });
+          throw error;
+        }
       },
       onInsert: async ({ transaction }) => {
         await Promise.all(

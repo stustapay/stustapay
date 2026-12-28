@@ -2,7 +2,15 @@ import { toast } from "react-toastify";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { client } from "../api/generated/client.gen";
-import { generateId, getCreatedItem, getTerminalCollection, getUserCollection } from "./index";
+import { queryClient } from "./api";
+import {
+  generateId,
+  getCreatedItem,
+  getTerminalCollection,
+  getTillCollection,
+  getUserCollection,
+  refetchNodeCollection,
+} from "./index";
 
 const node_id = 1;
 
@@ -75,5 +83,29 @@ describe("collection mutations", () => {
     await expect(transaction.isPersisted.promise).rejects.toThrow("400: no pin was provided");
     expect(collection.get(user.id)?.user_tag_uid_hex).toBeNull();
     expect(toast.error).toHaveBeenCalledExactlyOnceWith("400: no pin was provided");
+  });
+});
+
+describe("till collection refresh", () => {
+  it("keeps the tills and reports the error if a refresh fails", async () => {
+    const till = { id: 3, node_id, name: "till", description: null, active_profile_id: 1, z_nr: 1, session_uuid: null };
+    const fetchMock = vi.fn<(request: Request) => Promise<Response>>(async () => jsonResponse([till]));
+    client.setConfig({ baseUrl: "http://localhost/api", fetch: fetchMock as unknown as typeof fetch });
+    queryClient.setDefaultOptions({ queries: { retry: false } });
+    const toastError = vi.spyOn(toast, "error").mockReturnValue("toast");
+    vi.spyOn(console, "error").mockReturnValue();
+    const collection = getTillCollection(node_id);
+    const subscription = collection.subscribeChanges(() => undefined);
+    await collection.preload();
+    expect(collection.size).toBe(1);
+
+    fetchMock.mockImplementation(async () => jsonResponse({ message: "bad gateway" }, 502));
+    await refetchNodeCollection(node_id, "tills");
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(collection.size).toBe(1);
+    expect(toastError).toHaveBeenCalledOnce();
+    subscription.unsubscribe();
+    vi.restoreAllMocks();
   });
 });

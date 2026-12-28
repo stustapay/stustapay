@@ -90,7 +90,7 @@ async def _select_till_for_cash_register_insertion(conn: Connection, user_id: in
             f'Cannot assign cash register to cashier as it is not clear which till should be used for the cash register. User is logged in at the following tills: "{till_names}".'
         )
     till_id = tills[0]["id"]
-    await conn.execute("update till set active_cash_register_id = $1 where id = $2", till_id, cash_register_id)
+    await conn.execute("update till set active_cash_register_id = $1 where id = $2", cash_register_id, till_id)
     return till_id
 
 
@@ -509,20 +509,12 @@ class TillRegisterService(Service[Config]):
             raise InvalidArgument("The cashier from whom to transfer the cash register does not have a cash register")
 
         target_cashier = await conn.fetchrow(
-            "select t.id as terminal_id, usr.cash_register_id "
-            "from usr "
-            "left join terminal t on t.active_user_id = usr.id "
-            "where usr.id = $1 and usr.node_id = any($2)",
+            "select usr.cash_register_id from usr where usr.id = $1 and usr.node_id = any($2)",
             target_cashier_id,
             node.ids_to_event_node,
         )
         if target_cashier is None:
             raise InvalidArgument("The cashier to whom to transfer the cash register does not exist")
-
-        if target_cashier["terminal_id"] is not None:
-            await _select_till_for_cash_register_insertion(
-                conn=conn, user_id=target_cashier_id, cash_register_id=cash_register_id
-            )
 
         if target_cashier["cash_register_id"] is not None:
             raise InvalidArgument("The cashier to whom to transfer the cash register already has a cash register")

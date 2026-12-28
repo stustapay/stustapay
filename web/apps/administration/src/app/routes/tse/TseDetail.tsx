@@ -29,7 +29,7 @@ export const TseDetail: React.FC = () => {
   );
 
   if (isError) {
-    return <Navigate to={TseRoutes.list()} />;
+    return <Navigate to={TseRoutes.action("list")} />;
   }
 
   if (isLoading || !tse) {

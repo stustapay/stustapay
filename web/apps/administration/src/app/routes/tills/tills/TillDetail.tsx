@@ -1,6 +1,7 @@
 import { Delete as DeleteIcon, Edit as EditIcon, Smartphone as SmartphoneIcon } from "@mui/icons-material";
 import { Loading } from "@stustapay/components";
 import { useOpenModal } from "@stustapay/modal-provider";
+import { getUserName } from "@stustapay/models";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -8,17 +9,25 @@ import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 import { useRemoveFromTerminalMutation } from "@/api";
-import { TerminalRoutes, TillProfileRoutes, TillRoutes, TseRoutes } from "@/app/routes";
+import {
+  CashRegistersRoutes,
+  TerminalRoutes,
+  TillProfileRoutes,
+  TillRoutes,
+  TseRoutes,
+  UserRoutes,
+} from "@/app/routes";
 import { DetailField, DetailLayout, DetailNumberField, DetailView } from "@/components";
 import { OrderTable, TillSwitchTerminal } from "@/components/features";
 import {
-  getTerminalCollection,
   getTillCollection,
   getTillProfileCollection,
   getTseCollection,
   refetchTillTerminalCollections,
 } from "@/db/collections";
 import { useCurrentNode } from "@/hooks";
+
+import { getActiveUser } from "./activeUser";
 
 export const TillDetail: React.FC = () => {
   const { t } = useTranslation();
@@ -43,19 +52,13 @@ export const TillDetail: React.FC = () => {
           "inner" as const
         )
         .join(
-          { terminals: getTerminalCollection(currentNode.id) },
-          ({ terminals, tills }) => eq(tills.terminal_id, terminals.id),
-          "left" as const
-        )
-        .join(
           { tses: getTseCollection(currentNode.id) },
           ({ tills, tses }) => eq(tills.tse_id, tses.id),
           "left" as const
         )
-        .select(({ tills, profiles, terminals, tses }) => ({
+        .select(({ tills, profiles, tses }) => ({
           ...tills,
           profile: profiles,
-          terminal: terminals,
           tse: tses,
         }))
         .findOne(),
@@ -65,7 +68,7 @@ export const TillDetail: React.FC = () => {
 
   if (isTillError) {
     toast.error("Error loading tills or orders");
-    return <Navigate to={TillRoutes.action("list")} />;
+    return <Navigate to={TillRoutes.list()} />;
   }
 
   if (isTillLoading || !till) {
@@ -80,20 +83,20 @@ export const TillDetail: React.FC = () => {
       onConfirm: () => {
         getTillCollection(currentNode.id)
           .delete(Number(tillId))
-          .isPersisted.promise.then(() => navigate(TillRoutes.action("list")))
+          .isPersisted.promise.then(() => navigate(TillRoutes.list()))
           .catch(() => undefined);
       },
     });
   };
 
   const openConfirmRemoveFromTerminalDialog = () => {
-    if (!till.terminal) {
+    if (till.terminal_id == null) {
       return;
     }
     openModal({
       type: "confirm",
       title: t("till.removeFromTerminal"),
-      content: t("till.removeFromTerminalDescription", { terminalName: till.terminal.name }),
+      content: t("till.removeFromTerminalDescription", { terminalName: till.terminal_name }),
       onConfirm: () => {
         removeFromTerminal({ nodeId: currentNode.id, tillId: Number(tillId) }).then(() =>
           refetchTillTerminalCollections(currentNode.id)
@@ -101,6 +104,8 @@ export const TillDetail: React.FC = () => {
       },
     });
   };
+
+  const activeUser = getActiveUser(till);
 
   return (
     <DetailLayout
@@ -152,15 +157,29 @@ export const TillDetail: React.FC = () => {
           linkTo={TillProfileRoutes.detail(till.active_profile_id)}
           value={till.profile.name}
         />
-        {till.terminal && (
+        {activeUser && (
           <DetailField
-            label={t("till.terminal")}
-            linkTo={TerminalRoutes.detail(till.terminal_id)}
-            value={till.terminal.name}
+            label={t("till.activeUser")}
+            linkTo={UserRoutes.detail(activeUser.id, activeUser.node_id)}
+            value={getUserName(activeUser)}
           />
         )}
-        {till.current_cash_register_name != null && (
-          <DetailField label={t("till.cashRegisterName")} value={till.current_cash_register_name} />
+        {till.terminal_id != null && (
+          <DetailField
+            label={t("till.terminal")}
+            linkTo={TerminalRoutes.detail(till.terminal_id, till.terminal_node_id ?? undefined)}
+            value={till.terminal_name}
+          />
+        )}
+        {till.terminal_last_seen != null && (
+          <DetailField label={t("terminal.lastSeen")} value={new Date(till.terminal_last_seen).toLocaleString()} />
+        )}
+        {till.active_cash_register_id != null && (
+          <DetailField
+            label={t("till.cashRegisterName")}
+            linkTo={CashRegistersRoutes.detail(till.active_cash_register_id, till.node_id)}
+            value={till.current_cash_register_name}
+          />
         )}
         {till.current_cash_register_balance != null && (
           <DetailNumberField

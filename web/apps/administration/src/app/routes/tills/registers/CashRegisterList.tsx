@@ -1,18 +1,38 @@
-import { Delete as DeleteIcon, Edit as EditIcon, SwapHoriz as SwapHorizIcon } from "@mui/icons-material";
-import { Link } from "@mui/material";
+import {
+  Delete as DeleteIcon,
+  Edit as EditIcon,
+  PointOfSale as PointOfSaleIcon,
+  SwapHoriz as SwapHorizIcon,
+} from "@mui/icons-material";
+import { Box, Checkbox, FormControlLabel, Link, Paper, Tooltip } from "@mui/material";
 import { DataGrid, GridActionsCellItem, GridColDef } from "@stustapay/framework";
 import { useOpenModal } from "@stustapay/modal-provider";
 import { getUserName } from "@stustapay/models";
-import { ArrayElement } from "@stustapay/utils";
+import { ArrayElement, StringyBoolean, useQueryState } from "@stustapay/utils";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { z } from "zod";
 
-import { CashRegistersRoutes, TillRoutes, UserRoutes } from "@/app/routes";
+import { CashRegistersRoutes, TerminalRoutes, TillRoutes, UserRoutes } from "@/app/routes";
 import { ListLayout } from "@/components";
 import { getCashRegisterCollection, getTillCollection, getUserCollection } from "@/db/collections";
 import { useCurrentNode, useCurrentUserHasPrivilege, useCurrentUserHasPrivilegeAtNode, useRenderNode } from "@/hooks";
+
+const FilterOptionsSchema = z.object({
+  showZeroBalance: StringyBoolean,
+  showUnassigned: StringyBoolean,
+});
+
+// disabled buttons ignore the mouse, so the icon opts back in to keep its tooltip
+const ActionIcon: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
+  <Tooltip title={title}>
+    <Box component="span" sx={{ display: "flex", pointerEvents: "auto" }}>
+      {children}
+    </Box>
+  </Tooltip>
+);
 
 export const CashRegisterList: React.FC = () => {
   const { t } = useTranslation();
@@ -22,6 +42,11 @@ export const CashRegisterList: React.FC = () => {
   const navigate = useNavigate();
   const openModal = useOpenModal();
   const { dataGridNodeColumn } = useRenderNode();
+
+  const [filterOptions, setFilterOptions] = useQueryState<{
+    showZeroBalance: boolean;
+    showUnassigned: boolean;
+  }>({ showZeroBalance: true, showUnassigned: true }, FilterOptionsSchema);
 
   const { data: registers, isLoading } = useLiveQuery(
     (q) =>
@@ -43,6 +68,16 @@ export const CashRegisterList: React.FC = () => {
           cashier: users,
         })),
     [currentNode.id]
+  );
+
+  const rows = React.useMemo(
+    () =>
+      (registers ?? []).filter(
+        (register) =>
+          (filterOptions.showUnassigned || register.current_cashier_id != null) &&
+          (filterOptions.showZeroBalance || register.balance !== 0)
+      ),
+    [registers, filterOptions]
   );
 
   const openConfirmDeleteDialog = (registerId: number) => {
@@ -97,6 +132,21 @@ export const CashRegisterList: React.FC = () => {
         ) : null,
     },
     {
+      field: "terminal_id",
+      headerName: t("till.terminal"),
+      width: 200,
+      valueGetter: (_, row) => row.till?.terminal_name ?? "",
+      renderCell: ({ row }) =>
+        row.till?.terminal_id != null ? (
+          <Link
+            component={RouterLink}
+            to={TerminalRoutes.detail(row.till.terminal_id, row.till.terminal_node_id ?? undefined)}
+          >
+            {row.till.terminal_name}
+          </Link>
+        ) : null,
+    },
+    {
       field: "balance",
       headerName: t("register.currentBalance"),
       type: "currency",
@@ -110,12 +160,29 @@ export const CashRegisterList: React.FC = () => {
       field: "actions",
       type: "actions",
       headerName: t("actions"),
-      width: 150,
+      width: 180,
       getActions: (params) =>
         canManageRegistersAtNode(params.row.node_id)
           ? [
               <GridActionsCellItem
-                icon={<SwapHorizIcon />}
+                icon={
+                  <ActionIcon title={t("cashier.closeOut")}>
+                    <PointOfSaleIcon />
+                  </ActionIcon>
+                }
+                color="primary"
+                label={t("cashier.closeOut")}
+                disabled={params.row.current_cashier_id == null || params.row.balance === 0}
+                onClick={() =>
+                  navigate(UserRoutes.detailAction(params.row.current_cashier_id, "close-out", params.row.node_id))
+                }
+              />,
+              <GridActionsCellItem
+                icon={
+                  <ActionIcon title={t("register.transfer")}>
+                    <SwapHorizIcon />
+                  </ActionIcon>
+                }
                 color="primary"
                 label={t("register.transfer")}
                 disabled={params.row.current_cashier_id == null}
@@ -139,10 +206,30 @@ export const CashRegisterList: React.FC = () => {
 
   return (
     <ListLayout title={t("register.registers")} routes={CashRegistersRoutes}>
+      <Paper sx={{ p: 1 }}>
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={filterOptions.showZeroBalance}
+              onChange={(evt) => setFilterOptions({ ...filterOptions, showZeroBalance: evt.target.checked })}
+            />
+          }
+          label={t("cashier.showZeroBalance")}
+        />
+        <FormControlLabel
+          control={
+            <Checkbox
+              checked={filterOptions.showUnassigned}
+              onChange={(evt) => setFilterOptions({ ...filterOptions, showUnassigned: evt.target.checked })}
+            />
+          }
+          label={t("till.showUnassignedRegisters")}
+        />
+      </Paper>
       <DataGrid
         autoHeight
         loading={isLoading}
-        rows={registers ?? []}
+        rows={rows}
         columns={columns}
         disableRowSelectionOnClick
         sx={{ boxShadow: (theme) => theme.shadows[1] }}

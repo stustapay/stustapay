@@ -17,6 +17,22 @@ create view till_with_cash_register as
         left join cash_register_with_balance cr on t.active_cash_register_id = cr.id
         left join tse on tse.id = t.tse_id;
 
+-- for the admin till list only: terminal requests read till_with_cash_register, which therefore stays small
+create view till_with_status as
+    select
+        t.*,
+        term.name         as terminal_name,
+        term.node_id      as terminal_node_id,
+        term.last_seen    as terminal_last_seen,
+        u.id              as active_user_id,
+        u.login           as active_user_login,
+        u.display_name    as active_user_display_name,
+        u.node_id         as active_user_node_id
+    from
+        till_with_cash_register t
+        left join terminal term on t.terminal_id = term.id
+        left join usr u on term.active_user_id = u.id;
+
 create view cash_register_with_cashier as
     select
         c.*,
@@ -514,3 +530,28 @@ create view mail_with_attachments as
         ) a on m.id = a.mail_id
     order by
         scheduled_send_date;
+
+create view tse_signature_with_till as
+    select
+        s.id                        as order_id,
+        s.created,
+        s.signature_status          as status,
+        -- must match the predicate of the partial index on tse_signature
+        s.signature_status in ('new', 'pending') as is_unsigned,
+        s.tse_transaction,
+        s.tse_duration              as duration,
+        case when s.signature_status = 'failure' then s.result_message end as error_message,
+        -- only set once a TSE picked up the signature
+        s.tse_id                    as signing_tse_id,
+        -- a signature which nobody picked up yet belongs to the TSE of its till
+        coalesce(s.tse_id, t.tse_id) as tse_id,
+        tse.name                    as tse_name,
+        t.id                        as till_id,
+        t.name                      as till_name,
+        t.node_id                   as till_node_id,
+        t.is_virtual                as till_is_virtual
+    from
+        tse_signature s
+        join ordr o on o.id = s.id
+        join till t on o.till_id = t.id
+        left join tse on tse.id = coalesce(s.tse_id, t.tse_id);

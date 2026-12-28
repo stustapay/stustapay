@@ -25,7 +25,7 @@ export const TillCreate: React.FC = withPrivilegeGuard("node_administration", ()
   return (
     <CreateLayoutV2
       title={t("till.create")}
-      successRoute={TillRoutes.action("list")}
+      successRoute={TillRoutes.list()}
       initialValues={initialValues}
       validationSchema={NewTillSchema}
       onSubmit={(till) =>
