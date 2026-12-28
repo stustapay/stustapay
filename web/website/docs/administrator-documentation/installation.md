@@ -97,3 +97,21 @@ sudo systemctl enable --now stustapay-payment-processor.service
 sudo systemctl enable --now stustapay-ticket-processor.service
 sudo systemctl enable --now stustapay-bon-generator.service
 ```
+
+## Create the First Admin Account
+
+Create an account for the administration portal:
+
+```bash
+sudo -u stustapay stustapay admin add-user --node-id 0
+```
+
+The command asks for a username, a password, roles and a display name.
+Enter `admin` as the role. Node `0` is the root node, so this account can manage everything on the server.
+
+You can now log in to the administration portal.
+
+Before terminals are registered, make sure that `terminalserver.base_url` in `/etc/stustapay/config.yaml` is an address the terminals can reach.
+It is part of the registration QR code.
+
+The event itself is set up in the administration portal, see [Setting Up the First Terminal and Login](../user-guide/first-terminal-login.md).
