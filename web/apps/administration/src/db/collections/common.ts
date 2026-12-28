@@ -18,6 +18,14 @@ export const generateId = () => {
   return lastId;
 };
 
+// Rows are inserted with a temporary id from generateId(). Insert handlers record the row returned by the
+// server here, so that callers waiting for the transaction can get at the real id.
+export const setCreatedItem = (transaction: { metadata: Record<string, unknown> }, item: unknown) => {
+  transaction.metadata.createdItem = item;
+};
+
+export const getCreatedItem = (transaction: { metadata: Record<string, unknown> }) => transaction.metadata.createdItem;
+
 export const refetchNodeCollection = (nodeId: number, resource: string) =>
   queryClient.invalidateQueries({ queryKey: ["nodes", nodeId, resource] });
 

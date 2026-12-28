@@ -36,7 +36,7 @@ export const UserCreate: React.FC = withPrivilegeGuard("node_administration", ()
           node_id: currentNode.id,
           user_tag_id: null,
           user_tag_uid: null,
-          user_tag_uid_hex: null,
+          user_tag_uid_hex: user.user_tag_uid_hex ?? null,
           transport_account_id: null,
           cash_register_id: null,
           cash_drawer_balance: null,
