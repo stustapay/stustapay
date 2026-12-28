@@ -972,6 +972,17 @@ const injectedRtkApi = api
         }),
         invalidatesTags: ["tses"],
       }),
+      getTseMonitor: build.query<GetTseMonitorApiResponse, GetTseMonitorApiArg>({
+        query: (queryArg) => ({
+          url: `/tses/monitor`,
+          params: {
+            node_id: queryArg.nodeId,
+            tse_id: queryArg.tseId,
+            failures_only: queryArg.failuresOnly,
+          },
+        }),
+        providesTags: ["tses"],
+      }),
       updateTse: build.mutation<UpdateTseApiResponse, UpdateTseApiArg>({
         query: (queryArg) => ({
           url: `/tses/${queryArg.tseId}`,
@@ -1920,6 +1931,12 @@ export type CreateTseApiResponse = /** status 200 Successful Response */ Tse;
 export type CreateTseApiArg = {
   nodeId: number;
   newTse: NewTse;
+};
+export type GetTseMonitorApiResponse = /** status 200 Successful Response */ TseMonitor;
+export type GetTseMonitorApiArg = {
+  nodeId: number;
+  tseId?: number | null;
+  failuresOnly?: boolean;
 };
 export type UpdateTseApiResponse = /** status 200 Successful Response */ Tse;
 export type UpdateTseApiArg = {
@@ -3077,6 +3094,37 @@ export type NewTse = {
   type: TseType;
   serial: string | null;
 };
+export type TseHealth = {
+  tse_id: number;
+  tse_name: string;
+  status: TseStatus;
+  unsigned_count: number;
+  oldest_unsigned_at: string | null;
+  failures_last_hour: number;
+  avg_duration_last_hour: number | null;
+  last_success_at: string | null;
+};
+export type TseSignatureStatus = "new" | "pending" | "done" | "failure";
+export type TseSignatureEntry = {
+  order_id: number;
+  created: string;
+  status: TseSignatureStatus;
+  till_id: number;
+  till_name: string;
+  till_node_id: number;
+  till_is_virtual: boolean;
+  tse_id: number | null;
+  tse_name: string | null;
+  tse_transaction: string | null;
+  duration: number | null;
+  error_message: string | null;
+};
+export type TseMonitor = {
+  tses: TseHealth[];
+  unassigned_count: number;
+  oldest_unassigned_at: string | null;
+  signatures: TseSignatureEntry[];
+};
 export type UpdateTse = {
   name: string;
   ws_url: string;
@@ -3785,6 +3833,8 @@ export const {
   useListTsesQuery,
   useLazyListTsesQuery,
   useCreateTseMutation,
+  useGetTseMonitorQuery,
+  useLazyGetTseMonitorQuery,
   useUpdateTseMutation,
   useListPayoutRunsQuery,
   useLazyListPayoutRunsQuery,

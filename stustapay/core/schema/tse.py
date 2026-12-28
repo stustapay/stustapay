@@ -34,6 +34,47 @@ def form_factor_for_tse_type(tse_type: TseType) -> TseFormFactor:
         raise RuntimeError(f"unmapped TSE type for form factor: {tse_type!r}") from exc
 
 
+class TseSignatureStatus(enum.Enum):
+    new = "new"
+    pending = "pending"
+    done = "done"
+    failure = "failure"
+
+
+class TseHealth(BaseModel):
+    tse_id: int
+    tse_name: str
+    status: TseStatus
+    unsigned_count: int
+    oldest_unsigned_at: Optional[datetime]
+    failures_last_hour: int
+    avg_duration_last_hour: Optional[float]
+    last_success_at: Optional[datetime]
+
+
+class TseSignatureEntry(BaseModel):
+    order_id: int
+    created: datetime
+    status: TseSignatureStatus
+    till_id: int
+    till_name: str
+    till_node_id: int
+    till_is_virtual: bool
+    tse_id: Optional[int]
+    tse_name: Optional[str]
+    tse_transaction: Optional[str]
+    duration: Optional[float]
+    error_message: Optional[str]
+
+
+class TseMonitor(BaseModel):
+    tses: list[TseHealth]
+    # orders waiting for a signature whose till has no TSE at all
+    unassigned_count: int
+    oldest_unassigned_at: Optional[datetime]
+    signatures: list[TseSignatureEntry]
+
+
 class UpdateTse(BaseModel):
     name: str
     ws_url: str

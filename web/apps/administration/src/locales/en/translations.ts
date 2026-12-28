@@ -794,6 +794,33 @@ export const translations = {
   },
   tse: {
     tses: "TSE",
+    tse: "TSE",
+    monitor: {
+      tab: "Monitor",
+      title: "TSE monitor",
+      unsigned: "Unsigned",
+      oldestUnsigned: "Oldest unsigned",
+      failuresLastHour: "Failures (last hour)",
+      avgDurationLastHour: "Avg. signing time (last hour)",
+      lastSuccess: "Last signature",
+      time: "Time",
+      tseId: "TSE ID",
+      tillId: "Till ID",
+      tseTransaction: "TSE transaction",
+      orderId: "Order",
+      duration: "Duration",
+      error: "Error",
+      allTses: "All TSEs",
+      failuresOnly: "Failures only",
+      limited: "Only the latest {{limit}} signatures are shown.",
+      countsCoverAllTills:
+        "The numbers above cover all tills which use a TSE. The signatures below are limited to tills visible from this node.",
+      unassigned_one:
+        "{{count}} order waits for a signature, but its till has no TSE assigned (waiting since {{age}}).",
+      unassigned_other:
+        "{{count}} orders wait for a signature, but their tills have no TSE assigned (oldest from {{age}}).",
+      loadFailed: "Could not refresh the TSE monitor, the data shown may be outdated.",
+    },
     create: "Create a new TSE",
     update: "Update TSE",
     name: "Name",

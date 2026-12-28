@@ -5781,6 +5781,82 @@
         }
       }
     },
+    "/tses/monitor": {
+      "get": {
+        "tags": [
+          "tses"
+        ],
+        "summary": "Get Tse Monitor",
+        "operationId": "get_tse_monitor",
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "tse_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tse Id"
+            }
+          },
+          {
+            "name": "failures_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Failures Only"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TseMonitor"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/tses/{tse_id}": {
       "post": {
         "tags": [
@@ -15672,6 +15748,231 @@
           "certificate_date"
         ],
         "title": "Tse"
+      },
+      "TseHealth": {
+        "properties": {
+          "tse_id": {
+            "type": "integer",
+            "title": "Tse Id"
+          },
+          "tse_name": {
+            "type": "string",
+            "title": "Tse Name"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TseStatus"
+          },
+          "unsigned_count": {
+            "type": "integer",
+            "title": "Unsigned Count"
+          },
+          "oldest_unsigned_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Unsigned At"
+          },
+          "failures_last_hour": {
+            "type": "integer",
+            "title": "Failures Last Hour"
+          },
+          "avg_duration_last_hour": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Duration Last Hour"
+          },
+          "last_success_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Success At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tse_id",
+          "tse_name",
+          "status",
+          "unsigned_count",
+          "oldest_unsigned_at",
+          "failures_last_hour",
+          "avg_duration_last_hour",
+          "last_success_at"
+        ],
+        "title": "TseHealth"
+      },
+      "TseMonitor": {
+        "properties": {
+          "tses": {
+            "items": {
+              "$ref": "#/components/schemas/TseHealth"
+            },
+            "type": "array",
+            "title": "Tses"
+          },
+          "unassigned_count": {
+            "type": "integer",
+            "title": "Unassigned Count"
+          },
+          "oldest_unassigned_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oldest Unassigned At"
+          },
+          "signatures": {
+            "items": {
+              "$ref": "#/components/schemas/TseSignatureEntry"
+            },
+            "type": "array",
+            "title": "Signatures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tses",
+          "unassigned_count",
+          "oldest_unassigned_at",
+          "signatures"
+        ],
+        "title": "TseMonitor"
+      },
+      "TseSignatureEntry": {
+        "properties": {
+          "order_id": {
+            "type": "integer",
+            "title": "Order Id"
+          },
+          "created": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created"
+          },
+          "status": {
+            "$ref": "#/components/schemas/TseSignatureStatus"
+          },
+          "till_id": {
+            "type": "integer",
+            "title": "Till Id"
+          },
+          "till_name": {
+            "type": "string",
+            "title": "Till Name"
+          },
+          "till_node_id": {
+            "type": "integer",
+            "title": "Till Node Id"
+          },
+          "till_is_virtual": {
+            "type": "boolean",
+            "title": "Till Is Virtual"
+          },
+          "tse_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tse Id"
+          },
+          "tse_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tse Name"
+          },
+          "tse_transaction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tse Transaction"
+          },
+          "duration": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration"
+          },
+          "error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "order_id",
+          "created",
+          "status",
+          "till_id",
+          "till_name",
+          "till_node_id",
+          "till_is_virtual",
+          "tse_id",
+          "tse_name",
+          "tse_transaction",
+          "duration",
+          "error_message"
+        ],
+        "title": "TseSignatureEntry"
+      },
+      "TseSignatureStatus": {
+        "type": "string",
+        "enum": [
+          "new",
+          "pending",
+          "done",
+          "failure"
+        ],
+        "title": "TseSignatureStatus"
       },
       "TseStatus": {
         "type": "string",

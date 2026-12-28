@@ -1410,9 +1410,56 @@ export const zTransferRegisterPayload = z.object({
 });
 
 /**
+ * TseSignatureStatus
+ */
+export const zTseSignatureStatus = z.enum(["new", "pending", "done", "failure"]);
+
+/**
+ * TseSignatureEntry
+ */
+export const zTseSignatureEntry = z.object({
+  order_id: z.int(),
+  created: z.iso.datetime(),
+  status: zTseSignatureStatus,
+  till_id: z.int(),
+  till_name: z.string(),
+  till_node_id: z.int(),
+  till_is_virtual: z.boolean(),
+  tse_id: z.int().nullable(),
+  tse_name: z.string().nullable(),
+  tse_transaction: z.string().nullable(),
+  duration: z.number().nullable(),
+  error_message: z.string().nullable(),
+});
+
+/**
  * TseStatus
  */
 export const zTseStatus = z.enum(["new", "active", "disabled", "failed"]);
+
+/**
+ * TseHealth
+ */
+export const zTseHealth = z.object({
+  tse_id: z.int(),
+  tse_name: z.string(),
+  status: zTseStatus,
+  unsigned_count: z.int(),
+  oldest_unsigned_at: z.iso.datetime().nullable(),
+  failures_last_hour: z.int(),
+  avg_duration_last_hour: z.number().nullable(),
+  last_success_at: z.iso.datetime().nullable(),
+});
+
+/**
+ * TseMonitor
+ */
+export const zTseMonitor = z.object({
+  tses: z.array(zTseHealth),
+  unassigned_count: z.int(),
+  oldest_unassigned_at: z.iso.datetime().nullable(),
+  signatures: z.array(zTseSignatureEntry),
+});
 
 /**
  * TseType
@@ -3143,6 +3190,17 @@ export const zCreateTseQuery = z.object({
  * Successful Response
  */
 export const zCreateTseResponse = zTse;
+
+export const zGetTseMonitorQuery = z.object({
+  node_id: z.int(),
+  tse_id: z.int().nullish(),
+  failures_only: z.boolean().optional().default(false),
+});
+
+/**
+ * Successful Response
+ */
+export const zGetTseMonitorResponse = zTseMonitor;
 
 export const zUpdateTseBody = zUpdateTse;
 

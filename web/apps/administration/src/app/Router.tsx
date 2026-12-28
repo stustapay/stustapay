@@ -68,7 +68,7 @@ import {
   CashRegisterDetail,
   TillUpdate,
 } from "./routes/tills";
-import { TseCreate, TseDetail, TseList, TseUpdate } from "./routes/tse";
+import { TseCreate, TseDetail, TseList, TseMonitor, TsePageLayout, TseUpdate } from "./routes/tse";
 import {
   FindUserTags,
   UserTagDetail,
@@ -540,10 +540,18 @@ const router = createBrowserRouter([
           },
           {
             path: "tses",
-            element: <PrivilegeGuard privilege="node_administration" />,
+            element: (
+              <PrivilegeGuard privilege="node_administration">
+                <TsePageLayout />
+              </PrivilegeGuard>
+            ),
             children: [
               {
                 index: true,
+                element: <TseMonitor />,
+              },
+              {
+                path: "list",
                 element: <TseList />,
               },
               {
