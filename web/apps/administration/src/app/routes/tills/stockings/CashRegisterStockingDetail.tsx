@@ -49,7 +49,8 @@ export const CashRegisterStockingDetail: React.FC = () => {
       onConfirm: () => {
         getCashRegisterStockingCollection(currentNode.id)
           .delete(Number(stockingId))
-          .isPersisted.promise.then(() => navigate(TillStockingsRoutes.list()));
+          .isPersisted.promise.then(() => navigate(TillStockingsRoutes.list()))
+          .catch(() => undefined);
       },
     });
   };

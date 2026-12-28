@@ -56,7 +56,8 @@ export const TillProfileDetail: React.FC = () => {
       onConfirm: () => {
         getTillProfileCollection(currentNode.id)
           .delete(Number(profileId))
-          .isPersisted.promise.then(() => navigate(TillProfileRoutes.list()));
+          .isPersisted.promise.then(() => navigate(TillProfileRoutes.list()))
+          .catch(() => undefined);
       },
     });
   };
