@@ -54,7 +54,8 @@ export const UserDetail: React.FC = () => {
       onConfirm: () => {
         getUserCollection(currentNode.id)
           .delete(Number(userId))
-          .isPersisted.promise.then(() => navigate(UserRoutes.list()));
+          .isPersisted.promise.then(() => navigate(UserRoutes.list()))
+          .catch(() => undefined);
       },
     });
   };

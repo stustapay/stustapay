@@ -54,7 +54,8 @@ export const TicketDetail: React.FC = () => {
       onConfirm: () => {
         getTicketCollection(currentNode.id)
           .delete(Number(ticketId))
-          .isPersisted.promise.then(() => navigate(TicketRoutes.list()));
+          .isPersisted.promise.then(() => navigate(TicketRoutes.list()))
+          .catch(() => undefined);
         return true;
       },
     });

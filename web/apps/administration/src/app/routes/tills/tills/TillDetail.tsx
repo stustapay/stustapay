@@ -80,7 +80,8 @@ export const TillDetail: React.FC = () => {
       onConfirm: () => {
         getTillCollection(currentNode.id)
           .delete(Number(tillId))
-          .isPersisted.promise.then(() => navigate(TillRoutes.action("list")));
+          .isPersisted.promise.then(() => navigate(TillRoutes.action("list")))
+          .catch(() => undefined);
       },
     });
   };

@@ -89,7 +89,8 @@ export const TerminalDetail: React.FC = () => {
       onConfirm: () => {
         getTerminalCollection(currentNode.id)
           .delete(Number(terminalId))
-          .isPersisted.promise.then(() => navigate(TerminalRoutes.action("list")));
+          .isPersisted.promise.then(() => navigate(TerminalRoutes.action("list")))
+          .catch(() => undefined);
         return true;
       },
     });

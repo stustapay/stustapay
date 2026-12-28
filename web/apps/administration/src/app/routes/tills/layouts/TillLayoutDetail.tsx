@@ -66,7 +66,8 @@ export const TillLayoutDetail: React.FC = () => {
       onConfirm: () => {
         getTillLayoutCollection(currentNode.id)
           .delete(Number(layoutId))
-          .isPersisted.promise.then(() => navigate(TillLayoutRoutes.list()));
+          .isPersisted.promise.then(() => navigate(TillLayoutRoutes.list()))
+          .catch(() => undefined);
       },
     });
   };

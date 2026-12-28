@@ -5,7 +5,7 @@ import { createTerminal, deleteTerminal, listTerminals, updateTerminal } from ".
 import { client } from "../api/generated/client.gen";
 import { zTerminal } from "../api/generated/zod.gen";
 import { queryClient } from "./api";
-import { commonQueryCollectionOptions } from "./common";
+import { commonQueryCollectionOptions, setCreatedItem } from "./common";
 
 const createTerminalCollection = (nodeId: number) => {
   return createCollection(
@@ -23,13 +23,14 @@ const createTerminalCollection = (nodeId: number) => {
       onInsert: async ({ transaction }) => {
         await Promise.all(
           transaction.mutations.map(async ({ modified }) => {
-            return createTerminal({
+            const response = await createTerminal({
               client: client,
               query: {
                 node_id: nodeId,
               },
               body: modified,
             });
+            setCreatedItem(transaction, response.data);
           })
         );
       },

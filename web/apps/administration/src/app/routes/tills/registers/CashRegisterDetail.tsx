@@ -67,7 +67,8 @@ export const CashRegisterDetail: React.FC = () => {
       onConfirm: () => {
         getCashRegisterCollection(currentNode.id)
           .delete(Number(registerId))
-          .isPersisted.promise.then(() => navigate(CashRegistersRoutes.list()));
+          .isPersisted.promise.then(() => navigate(CashRegistersRoutes.list()))
+          .catch(() => undefined);
       },
     });
   };

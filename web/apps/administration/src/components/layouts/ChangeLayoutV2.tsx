@@ -7,6 +7,8 @@ import * as React from "react";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
 
+import { getCreatedItem } from "@/db/collections";
+
 export interface ChangeLayoutV2Props<T extends Record<string, any>> {
   title: string;
   submitLabel: string;
@@ -29,7 +31,7 @@ export function ChangeLayoutV2<T extends Record<string, any>>({
   form: ChildForm,
 }: ChangeLayoutV2Props<T>) {
   const navigate = useNavigate();
-  const handleSubmit = (values: T, { setSubmitting, resetForm }: FormikHelpers<T>) => {
+  const handleSubmit = (values: T, { setSubmitting, setFieldValue, resetForm }: FormikHelpers<T>) => {
     setSubmitting(true);
 
     const isAddAnother = values.isAddAnother;
@@ -44,12 +46,19 @@ export function ChangeLayoutV2<T extends Record<string, any>>({
         if (isAddAnother) {
           resetForm();
         } else {
-          navigate(typeof successRoute === "function" ? successRoute(transaction.mutations[0].modified) : successRoute);
+          navigate(
+            typeof successRoute === "function"
+              ? successRoute(getCreatedItem(transaction) ?? transaction.mutations[0].modified)
+              : successRoute
+          );
         }
       })
-      .catch((transaction) => {
+      .catch((err: unknown) => {
         setSubmitting(false);
-        console.warn("error in change", transaction.error?.message);
+        if (isAddAnother) {
+          setFieldValue("isAddAnother", false);
+        }
+        console.warn("error in change", err);
       });
   };
 
