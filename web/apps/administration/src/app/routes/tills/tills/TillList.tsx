@@ -8,10 +8,21 @@ import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 
-import { TerminalRoutes, TillProfileRoutes, TillRoutes, TseRoutes } from "@/app/routes";
+import { CashRegistersRoutes, TerminalRoutes, TillProfileRoutes, TillRoutes, TseRoutes } from "@/app/routes";
 import { ListLayout } from "@/components";
-import { getTerminalCollection, getTillCollection, getTillProfileCollection, getTseCollection } from "@/db/collections";
-import { useCurrentNode, useCurrentUserHasPrivilege, useCurrentUserHasPrivilegeAtNode, useRenderNode } from "@/hooks";
+import { UserCell, userValueGetter } from "@/components/table/UserCell";
+import { getTillCollection, getTillProfileCollection, getTseCollection, refetchNodeCollection } from "@/db/collections";
+import {
+  useAutoRefresh,
+  useCurrentNode,
+  useCurrentUserHasPrivilege,
+  useCurrentUserHasPrivilegeAtNode,
+  useRenderNode,
+} from "@/hooks";
+
+import { getActiveUser } from "./activeUser";
+
+const REFRESH_INTERVAL_MS = 5000;
 
 export const TillList: React.FC = () => {
   const { t } = useTranslation();
@@ -20,6 +31,11 @@ export const TillList: React.FC = () => {
   const canManageTillsAtNode = useCurrentUserHasPrivilegeAtNode(TillRoutes.privilege);
   const navigate = useNavigate();
   const openModal = useOpenModal();
+
+  const refreshTills = React.useCallback(() => {
+    refetchNodeCollection(currentNode.id, "tills", { cancelRefetch: false });
+  }, [currentNode.id]);
+  useAutoRefresh(refreshTills, REFRESH_INTERVAL_MS);
 
   const { data: tills, isLoading: isTillsLoading } = useLiveQuery(
     (q) =>
@@ -31,19 +47,13 @@ export const TillList: React.FC = () => {
           "left" as const
         )
         .join(
-          { terminals: getTerminalCollection(currentNode.id) },
-          ({ terminals, tills }) => eq(tills.terminal_id, terminals.id),
-          "left" as const
-        )
-        .join(
           { tses: getTseCollection(currentNode.id) },
           ({ tills, tses }) => eq(tills.tse_id, tses.id),
           "left" as const
         )
-        .select(({ tills, profiles, terminals, tses }) => ({
+        .select(({ tills, profiles, tses }) => ({
           ...tills,
           profile: profiles,
-          terminal: terminals,
           tse: tses,
         })),
     [currentNode.id]
@@ -66,6 +76,7 @@ export const TillList: React.FC = () => {
       field: "name",
       headerName: t("till.name"),
       flex: 1,
+      minWidth: 120,
       renderCell: (params) => (
         <Tooltip title={params.row.description}>
           <Link component={RouterLink} to={TillRoutes.detail(params.row.id, params.row.node_id)}>
@@ -75,20 +86,56 @@ export const TillList: React.FC = () => {
       ),
     },
     {
-      field: "tse_id",
-      headerName: t("till.tseId"),
+      field: "active_user_id",
+      headerName: t("till.activeUser"),
+      flex: 1,
       minWidth: 150,
-      renderCell: (params) =>
-        params.row.tse ? (
-          <Link component={RouterLink} to={TseRoutes.detail(params.row.tse.id)}>
-            {params.row.tse.name}
+      valueGetter: (_, row) => userValueGetter(getActiveUser(row)),
+      renderCell: ({ row }) => <UserCell user={getActiveUser(row)} />,
+    },
+    {
+      field: "current_cash_register_name",
+      headerName: t("till.cashRegister"),
+      flex: 0.5,
+      minWidth: 120,
+      renderCell: ({ row }) =>
+        row.active_cash_register_id != null ? (
+          <Link component={RouterLink} to={CashRegistersRoutes.detail(row.active_cash_register_id, row.node_id)}>
+            {row.current_cash_register_name}
           </Link>
         ) : null,
+    },
+    {
+      field: "current_cash_register_balance",
+      headerName: t("register.currentBalance"),
+      type: "currency",
+      width: 120,
+    },
+    {
+      field: "terminal_name",
+      headerName: t("till.terminal"),
+      flex: 1,
+      minWidth: 150,
+      renderCell: ({ row }) =>
+        row.terminal_id != null ? (
+          <Link component={RouterLink} to={TerminalRoutes.detail(row.terminal_id, row.terminal_node_id)}>
+            {row.terminal_name}
+          </Link>
+        ) : null,
+    },
+    {
+      field: "terminal_last_seen",
+      headerName: t("terminal.lastSeen"),
+      type: "dateTime",
+      valueGetter: (value: string | null | undefined) => (value ? new Date(value) : null),
+      minWidth: 180,
     },
     {
       field: "profile",
       headerName: t("till.profile"),
       flex: 0.5,
+      minWidth: 120,
+      valueGetter: (_, row) => row.profile?.name ?? "",
       renderCell: (params) =>
         params.row.profile ? (
           <Link component={RouterLink} to={TillProfileRoutes.detail(params.row.profile.id, params.row.profile.node_id)}>
@@ -97,13 +144,14 @@ export const TillList: React.FC = () => {
         ) : null,
     },
     {
-      field: "terminal_id",
-      headerName: t("till.terminal"),
-      flex: 0.5,
+      field: "tse_id",
+      headerName: t("till.tseId"),
+      minWidth: 120,
+      valueGetter: (_, row) => row.tse?.name ?? "",
       renderCell: (params) =>
-        params.row.terminal ? (
-          <Link component={RouterLink} to={TerminalRoutes.detail(params.row.terminal.id, params.row.terminal.node_id)}>
-            {params.row.terminal.name}
+        params.row.tse ? (
+          <Link component={RouterLink} to={TseRoutes.detail(params.row.tse.id)}>
+            {params.row.tse.name}
           </Link>
         ) : null,
     },
@@ -136,13 +184,15 @@ export const TillList: React.FC = () => {
   }
 
   return (
-    <ListLayout title={t("till.configuration")} routes={TillRoutes}>
+    <ListLayout title={t("till.tills")} routes={TillRoutes}>
       <DataGrid
         autoHeight
         loading={isTillsLoading}
         rows={tills ?? []}
         columns={columns}
         disableRowSelectionOnClick
+        disableColumnFilter={false}
+        disableColumnSelector={false}
         sx={{ boxShadow: (theme) => theme.shadows[1] }}
       />
     </ListLayout>

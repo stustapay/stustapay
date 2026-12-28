@@ -17,6 +17,22 @@ create view till_with_cash_register as
         left join cash_register_with_balance cr on t.active_cash_register_id = cr.id
         left join tse on tse.id = t.tse_id;
 
+-- for the admin till list only: terminal requests read till_with_cash_register, which therefore stays small
+create view till_with_status as
+    select
+        t.*,
+        term.name         as terminal_name,
+        term.node_id      as terminal_node_id,
+        term.last_seen    as terminal_last_seen,
+        u.id              as active_user_id,
+        u.login           as active_user_login,
+        u.display_name    as active_user_display_name,
+        u.node_id         as active_user_node_id
+    from
+        till_with_cash_register t
+        left join terminal term on t.terminal_id = term.id
+        left join usr u on term.active_user_id = u.id;
+
 create view cash_register_with_cashier as
     select
         c.*,

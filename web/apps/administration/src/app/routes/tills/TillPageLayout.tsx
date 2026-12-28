@@ -1,9 +1,4 @@
-import {
-  Folder as FolderIcon,
-  Gamepad as GamepadIcon,
-  Map as MapIcon,
-  PointOfSale as PointOfSaleIcon,
-} from "@mui/icons-material";
+import { Folder as FolderIcon, Gamepad as GamepadIcon, PointOfSale as PointOfSaleIcon } from "@mui/icons-material";
 import { Box } from "@mui/material";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
@@ -27,14 +22,8 @@ export const TillPageLayout: React.FC = withTreeObjectGuard("till", () => {
     () => [
       {
         value: TillRoutes.list(),
-        label: t("till.overview"),
+        label: t("till.tills"),
         to: TillRoutes.list(),
-        icon: <MapIcon />,
-      },
-      {
-        value: TillRoutes.action("list"),
-        label: t("till.configuration"),
-        to: TillRoutes.action("list"),
         icon: <PointOfSaleIcon />,
       },
       {

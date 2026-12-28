@@ -31,7 +31,7 @@ export const TillUpdate: React.FC = withPrivilegeGuard("node_administration", ()
   );
 
   if (isError) {
-    return <Navigate to={TillRoutes.action("list")} />;
+    return <Navigate to={TillRoutes.list()} />;
   }
 
   if (isLoading || !till) {

@@ -1317,6 +1317,13 @@ export const zTill = z.object({
   current_cash_register_balance: z.number().nullish(),
   tse_id: z.int().nullish(),
   tse_serial: z.string().nullish(),
+  terminal_name: z.string().nullish(),
+  terminal_node_id: z.int().nullish(),
+  terminal_last_seen: z.iso.datetime().nullish(),
+  active_user_id: z.int().nullish(),
+  active_user_login: z.string().nullish(),
+  active_user_display_name: z.string().nullish(),
+  active_user_node_id: z.int().nullish(),
 });
 
 /**

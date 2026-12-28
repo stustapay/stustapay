@@ -556,8 +556,6 @@ export const translations = {
   till: {
     till: "Till",
     tills: "Tills",
-    overview: "Overview",
-    configuration: "Till configuration",
     showUnassignedRegisters: "Show unassigned registers",
     id: "ID",
     name: "Name",
@@ -568,6 +566,7 @@ export const translations = {
     logout: "Unregister till",
     cashRegisterBalance: "Current cash register balance",
     cashRegisterName: "Current cash register name",
+    cashRegister: "Register",
     create: "Add a new till",
     update: "Update till",
     delete: "Delete till",

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router-dom";
 
 import { ErrorPage } from "./ErrorPage";
 import { AuthenticatedRoot, PrivilegeGuard, UnauthenticatedRoot } from "./layout";
@@ -53,7 +53,6 @@ import {
   TillLayoutUpdate,
   TillList,
   TillPageLayout,
-  TillOverview,
   TillProfileCreate,
   TillProfileDetail,
   TillProfileList,
@@ -273,11 +272,12 @@ const router = createBrowserRouter([
             children: [
               {
                 index: true,
-                element: <TillOverview />,
+                element: <TillList />,
               },
               {
+                // former location of the till list, would otherwise be taken for a till id
                 path: "list",
-                element: <TillList />,
+                element: <Navigate to=".." replace />,
               },
               {
                 path: "profiles",

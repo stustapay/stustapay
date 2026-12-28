@@ -2392,6 +2392,13 @@ export type Till = {
   current_cash_register_balance?: number | null;
   tse_id?: number | null;
   tse_serial?: string | null;
+  terminal_name?: string | null;
+  terminal_node_id?: number | null;
+  terminal_last_seen?: string | null;
+  active_user_id?: number | null;
+  active_user_login?: string | null;
+  active_user_display_name?: string | null;
+  active_user_node_id?: number | null;
 };
 export type NewTill = {
   name: string;

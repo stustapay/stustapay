@@ -3510,6 +3510,34 @@ export type Till = {
    * Tse Serial
    */
   tse_serial?: string | null;
+  /**
+   * Terminal Name
+   */
+  terminal_name?: string | null;
+  /**
+   * Terminal Node Id
+   */
+  terminal_node_id?: number | null;
+  /**
+   * Terminal Last Seen
+   */
+  terminal_last_seen?: string | null;
+  /**
+   * Active User Id
+   */
+  active_user_id?: number | null;
+  /**
+   * Active User Login
+   */
+  active_user_login?: string | null;
+  /**
+   * Active User Display Name
+   */
+  active_user_display_name?: string | null;
+  /**
+   * Active User Node Id
+   */
+  active_user_node_id?: number | null;
 };
 
 /**
