@@ -21,6 +21,9 @@ jobs:
     uses: ./.github/workflows/web.yaml
     secrets: inherit
 
+  build_docs:
+    uses: ./.github/workflows/docs.yaml
+
   get-distros:
     name: "Calculate list of debian distros"
     runs-on: ubuntu-latest

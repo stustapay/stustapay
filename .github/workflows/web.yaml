@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "web/**"
+      # the website includes the generated API specs
+      - "api/**"
       - "tools/e2e/**"
       - "etc/config.e2e.yaml"
 
